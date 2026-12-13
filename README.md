@@ -53,10 +53,6 @@ findings:
 - `3` — nothing could be reported (target path missing, `mountinfo` unreadable, or no mount matched). Nothing is written to stdout.
 - `4` — output write error (takes precedence over `1`).
 
-## Roadmap
-
-Built incrementally from Linux host fundamentals up through OpenShift/Kubernetes storage. See [docs/roadmap.md](docs/roadmap.md) for the planned v0.2–v0.6 milestones (block stack tracing, kubelet CSI `vol_data.json` correlation, `pvc`/`pv` subcommands via `oc`/`kubectl`, open-deleted FDs, and `/etc/fstab` drift).
-
 ## Development
 
 ```sh
