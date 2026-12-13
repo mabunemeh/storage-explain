@@ -1,0 +1,2 @@
+29 1 259:2 / / rw,relatime shared:1 - ext4 /dev/nvme0n1p2 rw,errors=remount-ro
+64 29 253:16 / /var/lib/app rw,relatime shared:30 - ext4 /dev/vdb rw,errors=remount-ro

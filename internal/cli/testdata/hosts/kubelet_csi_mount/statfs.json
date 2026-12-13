@@ -1,0 +1,10 @@
+{
+  "/var/lib/kubelet/pods/4f2c9a1e-8b10-4a91-b3d2-0a1234567890/volumes/kubernetes.io~csi/pvc-8a3f1120-5e1c-4c09-a2d8-112233445566/mount": {
+    "block_size": 4096,
+    "blocks": 13107200,
+    "bfree": 1126400,
+    "bavail": 1126400,
+    "files": 26214400,
+    "ffree": 23278387
+  }
+}

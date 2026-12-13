@@ -1,0 +1,64 @@
+{
+  "schema_version": "0.1",
+  "target": "/var/lib/app/cache",
+  "warn_percent": 85,
+  "mount": {
+    "mount_id": 64,
+    "parent_id": 29,
+    "major": 253,
+    "minor": 16,
+    "root": "/",
+    "mount_point": "/var/lib/app",
+    "fs_type": "ext4",
+    "source": "/dev/vdb",
+    "mount_options": [
+      "rw",
+      "relatime"
+    ],
+    "super_options": [
+      "rw",
+      "errors=remount-ro"
+    ],
+    "read_only": false
+  },
+  "ceilings": [
+    {
+      "key": "inodes",
+      "name": "inodes",
+      "source": "statfs",
+      "limit": 100000,
+      "usage": 96000,
+      "headroom": 4000,
+      "used_percent": 96,
+      "unit": "inodes",
+      "status": "warn"
+    },
+    {
+      "key": "blocks",
+      "name": "blocks",
+      "source": "statfs",
+      "limit": 10737418240,
+      "usage": 2147483648,
+      "headroom": 8053063680,
+      "reserved": 536870912,
+      "used_percent": 21.05,
+      "unit": "bytes",
+      "status": "ok",
+      "notes": "512.0 MiB reserved for root (non-root ceiling)"
+    }
+  ],
+  "findings": [
+    {
+      "code": "ceiling.warn",
+      "severity": "warn",
+      "message": "inodes usage 96.0% is at or above warn threshold 85%"
+    }
+  ],
+  "summary": {
+    "nearest": "inodes",
+    "total": 2,
+    "warned": 1,
+    "not_measured": 0,
+    "has_warnings": true
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "/var/lib/app": {
+    "block_size": 4096,
+    "blocks": 2621440,
+    "bfree": 2097152,
+    "bavail": 1966080,
+    "files": 100000,
+    "ffree": 4000
+  }
+}

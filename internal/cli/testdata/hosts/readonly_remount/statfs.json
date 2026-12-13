@@ -1,0 +1,10 @@
+{
+  "/srv/data": {
+    "block_size": 4096,
+    "blocks": 5242880,
+    "bfree": 3670016,
+    "bavail": 3407872,
+    "files": 1310720,
+    "ffree": 1250000
+  }
+}

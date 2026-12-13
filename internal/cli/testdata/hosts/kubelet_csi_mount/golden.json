@@ -1,0 +1,65 @@
+{
+  "schema_version": "0.1",
+  "target": "/var/lib/kubelet/pods/4f2c9a1e-8b10-4a91-b3d2-0a1234567890/volumes/kubernetes.io~csi/pvc-8a3f1120-5e1c-4c09-a2d8-112233445566/mount/pgdata",
+  "warn_percent": 85,
+  "mount": {
+    "mount_id": 118,
+    "parent_id": 29,
+    "major": 252,
+    "minor": 0,
+    "root": "/",
+    "mount_point": "/var/lib/kubelet/pods/4f2c9a1e-8b10-4a91-b3d2-0a1234567890/volumes/kubernetes.io~csi/pvc-8a3f1120-5e1c-4c09-a2d8-112233445566/mount",
+    "fs_type": "xfs",
+    "source": "/dev/rbd0",
+    "mount_options": [
+      "rw",
+      "relatime"
+    ],
+    "super_options": [
+      "rw",
+      "seclabel",
+      "nouuid",
+      "attr2",
+      "inode64"
+    ],
+    "read_only": false
+  },
+  "ceilings": [
+    {
+      "key": "blocks",
+      "name": "blocks",
+      "source": "statfs",
+      "limit": 53687091200,
+      "usage": 49073356800,
+      "headroom": 4613734400,
+      "used_percent": 91.41,
+      "unit": "bytes",
+      "status": "warn"
+    },
+    {
+      "key": "inodes",
+      "name": "inodes",
+      "source": "statfs",
+      "limit": 26214400,
+      "usage": 2936013,
+      "headroom": 23278387,
+      "used_percent": 11.2,
+      "unit": "inodes",
+      "status": "ok"
+    }
+  ],
+  "findings": [
+    {
+      "code": "ceiling.warn",
+      "severity": "warn",
+      "message": "blocks usage 91.4% is at or above warn threshold 85%"
+    }
+  ],
+  "summary": {
+    "nearest": "blocks",
+    "total": 2,
+    "warned": 1,
+    "not_measured": 0,
+    "has_warnings": true
+  }
+}

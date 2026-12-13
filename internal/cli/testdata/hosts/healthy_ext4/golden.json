@@ -1,0 +1,58 @@
+{
+  "schema_version": "0.1",
+  "target": "/var/lib/app/uploads",
+  "warn_percent": 85,
+  "mount": {
+    "mount_id": 64,
+    "parent_id": 29,
+    "major": 253,
+    "minor": 16,
+    "root": "/",
+    "mount_point": "/var/lib/app",
+    "fs_type": "ext4",
+    "source": "/dev/vdb",
+    "mount_options": [
+      "rw",
+      "relatime"
+    ],
+    "super_options": [
+      "rw",
+      "errors=remount-ro"
+    ],
+    "read_only": false
+  },
+  "ceilings": [
+    {
+      "key": "blocks",
+      "name": "blocks",
+      "source": "statfs",
+      "limit": 10737418240,
+      "usage": 3221225472,
+      "headroom": 6979321856,
+      "reserved": 536870912,
+      "used_percent": 31.58,
+      "unit": "bytes",
+      "status": "ok",
+      "notes": "512.0 MiB reserved for root (non-root ceiling)"
+    },
+    {
+      "key": "inodes",
+      "name": "inodes",
+      "source": "statfs",
+      "limit": 655360,
+      "usage": 45360,
+      "headroom": 610000,
+      "used_percent": 6.92,
+      "unit": "inodes",
+      "status": "ok"
+    }
+  ],
+  "findings": [],
+  "summary": {
+    "nearest": "blocks",
+    "total": 2,
+    "warned": 0,
+    "not_measured": 0,
+    "has_warnings": false
+  }
+}

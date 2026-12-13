@@ -1,0 +1,64 @@
+{
+  "schema_version": "0.1",
+  "target": "/srv/data/wal",
+  "warn_percent": 85,
+  "mount": {
+    "mount_id": 80,
+    "parent_id": 29,
+    "major": 8,
+    "minor": 17,
+    "root": "/",
+    "mount_point": "/srv/data",
+    "fs_type": "ext4",
+    "source": "/dev/sdb1",
+    "mount_options": [
+      "ro",
+      "relatime"
+    ],
+    "super_options": [
+      "ro",
+      "errors=remount-ro"
+    ],
+    "read_only": true
+  },
+  "ceilings": [
+    {
+      "key": "blocks",
+      "name": "blocks",
+      "source": "statfs",
+      "limit": 21474836480,
+      "usage": 6442450944,
+      "headroom": 13958643712,
+      "reserved": 1073741824,
+      "used_percent": 31.58,
+      "unit": "bytes",
+      "status": "ok",
+      "notes": "1.0 GiB reserved for root (non-root ceiling)"
+    },
+    {
+      "key": "inodes",
+      "name": "inodes",
+      "source": "statfs",
+      "limit": 1310720,
+      "usage": 60720,
+      "headroom": 1250000,
+      "used_percent": 4.63,
+      "unit": "inodes",
+      "status": "ok"
+    }
+  ],
+  "findings": [
+    {
+      "code": "mount.readonly_remount",
+      "severity": "warn",
+      "message": "mount is read-only with errors=remount-ro (possible filesystem error remount)"
+    }
+  ],
+  "summary": {
+    "nearest": "blocks",
+    "total": 2,
+    "warned": 0,
+    "not_measured": 0,
+    "has_warnings": true
+  }
+}
