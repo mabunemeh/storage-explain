@@ -124,6 +124,54 @@ func TestRunZeroInodesUnmeasured(t *testing.T) {
 	}
 }
 
+func TestRunDegradedMDRaidAndReadOnlyDeviceFindings(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "proc/self/mountinfo"),
+		"29 1 9:0 / /srv/raid rw,relatime - ext4 /dev/md0 rw\n")
+	writeFile(t, filepath.Join(root, "statfs.json"), `{
+  "/srv/raid": {
+    "block_size": 4096,
+    "blocks": 100000,
+    "bfree": 80000,
+    "bavail": 75000,
+    "files": 50000,
+    "ffree": 49000
+  }
+}`)
+	writeFile(t, filepath.Join(root, "sys/dev/block/9:0/uevent"), "MAJOR=9\nMINOR=0\nDEVNAME=md0\nDEVTYPE=disk\n")
+	writeFile(t, filepath.Join(root, "sys/dev/block/9:0/dev"), "9:0\n")
+	writeFile(t, filepath.Join(root, "sys/dev/block/9:0/size"), "204800\n")
+	writeFile(t, filepath.Join(root, "sys/dev/block/9:0/ro"), "1\n")
+	writeFile(t, filepath.Join(root, "sys/dev/block/9:0/md/level"), "raid1\n")
+	writeFile(t, filepath.Join(root, "sys/dev/block/9:0/md/degraded"), "1\n")
+	writeFile(t, filepath.Join(root, "sys/dev/block/9:0/md/sync_action"), "recover\n")
+
+	rep, err := Run(Options{Target: "/srv/raid", Root: root, WarnPercent: 85})
+	if err != nil {
+		t.Fatalf("Run failed: %v", err)
+	}
+	if rep.BlockStack == nil || rep.BlockStack.Status != model.BlockStackOK {
+		t.Fatalf("expected BlockStack ok, got %+v", rep.BlockStack)
+	}
+	if !rep.Summary.HasWarnings {
+		t.Fatalf("expected HasWarnings=true for degraded RAID and ro=1 device")
+	}
+
+	codes := map[string]model.Severity{}
+	for _, f := range rep.Findings {
+		codes[f.Code] = f.Severity
+	}
+	if codes["block.mdraid_degraded"] != model.SeverityWarn {
+		t.Errorf("expected block.mdraid_degraded warn, got %+v", rep.Findings)
+	}
+	if codes["block.mdraid_sync"] != model.SeverityInfo {
+		t.Errorf("expected block.mdraid_sync info, got %+v", rep.Findings)
+	}
+	if codes["block.device_readonly"] != model.SeverityWarn {
+		t.Errorf("expected block.device_readonly warn, got %+v", rep.Findings)
+	}
+}
+
 func TestRunNothingReportable(t *testing.T) {
 	root := t.TempDir()
 	_, err := Run(Options{Target: "/anything", Root: root, WarnPercent: 85})

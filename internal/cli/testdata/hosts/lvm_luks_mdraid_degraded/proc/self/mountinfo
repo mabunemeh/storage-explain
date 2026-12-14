@@ -1,0 +1,2 @@
+29 1 259:2 / / rw,relatime shared:1 - ext4 /dev/nvme0n1p2 rw
+74 29 253:1 / /var/lib/pgsql rw,relatime shared:40 - xfs /dev/mapper/vg--data-pg--vol rw,attr2,inode64

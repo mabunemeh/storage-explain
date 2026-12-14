@@ -1,0 +1,10 @@
+{
+  "/var/lib/pgsql": {
+    "block_size": 4096,
+    "blocks": 26214400,
+    "bfree": 15728640,
+    "bavail": 15728640,
+    "files": 52428800,
+    "ffree": 52000000
+  }
+}

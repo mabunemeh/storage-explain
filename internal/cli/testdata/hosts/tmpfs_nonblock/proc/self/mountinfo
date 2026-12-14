@@ -1,0 +1,2 @@
+29 1 259:2 / / rw,relatime shared:1 - ext4 /dev/nvme0n1p2 rw
+35 29 0:26 / /run rw,nosuid,nodev,noexec,relatime shared:10 - tmpfs tmpfs rw,mode=755

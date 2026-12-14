@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"sort"
 
+	"github.com/mabunemeh/storage-explain/internal/blockstack"
 	"github.com/mabunemeh/storage-explain/internal/model"
 	"github.com/mabunemeh/storage-explain/internal/mountinfo"
 	"github.com/mabunemeh/storage-explain/internal/statfs"
@@ -60,6 +61,8 @@ func Run(opts Options) (model.Report, error) {
 		ReadOnly:     m.IsReadOnly(),
 	}
 
+	bs := blockstack.Resolve(opts.Root, m.Major, m.Minor, m.Source)
+
 	reader := statfs.NewReader(opts.Root)
 	st, statErr := reader.Read(m.MountPoint)
 
@@ -110,6 +113,8 @@ func Run(opts Options) (model.Report, error) {
 		}
 	}
 
+	findings = append(findings, evaluateBlockStackFindings(bs, m)...)
+
 	summary := summarize(ceilings, findings)
 
 	if findings == nil {
@@ -121,10 +126,48 @@ func Run(opts Options) (model.Report, error) {
 		Target:        resolvedTarget,
 		WarnPercent:   opts.WarnPercent,
 		Mount:         mountModel,
+		BlockStack:    &bs,
 		Ceilings:      ceilings,
 		Findings:      findings,
 		Summary:       summary,
 	}, nil
+}
+
+func evaluateBlockStackFindings(bs model.BlockStack, m mountinfo.Entry) []model.Finding {
+	if bs.Status != model.BlockStackOK {
+		return nil
+	}
+	var out []model.Finding
+	for _, dev := range bs.Devices {
+		if dev.MD != nil {
+			if dev.MD.Degraded != nil && *dev.MD.Degraded > 0 {
+				out = append(out, model.Finding{
+					Code:     "block.mdraid_degraded",
+					Severity: model.SeverityWarn,
+					Message:  fmt.Sprintf("MD RAID device %s (%s) is degraded (%d missing disk(s))", dev.Name, dev.MD.Level, *dev.MD.Degraded),
+				})
+			}
+			if dev.MD.SyncAction != "" && dev.MD.SyncAction != "idle" {
+				out = append(out, model.Finding{
+					Code:     "block.mdraid_sync",
+					Severity: model.SeverityInfo,
+					Message:  fmt.Sprintf("MD RAID device %s sync_action is %s", dev.Name, dev.MD.SyncAction),
+				})
+			}
+		}
+		if dev.ReadOnly {
+			sev := model.SeverityInfo
+			if !m.IsReadOnly() || m.HasOption("errors=remount-ro") {
+				sev = model.SeverityWarn
+			}
+			out = append(out, model.Finding{
+				Code:     "block.device_readonly",
+				Severity: sev,
+				Message:  fmt.Sprintf("underlying block device %s (%s) is read-only (ro=1)", dev.Name, dev.Kind),
+			})
+		}
+	}
+	return out
 }
 
 func resolveTargetPath(target, root string) (string, error) {

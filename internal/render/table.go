@@ -84,6 +84,10 @@ func Table(w io.Writer, r model.Report, opts TableOptions) error {
 		fmt.Fprintf(&b, "notes truncated to fit %d columns; --wide shows them in full\n", opts.MaxWidth)
 	}
 
+	if r.BlockStack != nil {
+		renderBlockStack(&b, *r.BlockStack)
+	}
+
 	if len(r.Findings) > 0 {
 		b.WriteString("\nfindings:\n")
 		for _, f := range r.Findings {
@@ -93,6 +97,143 @@ func Table(w io.Writer, r model.Report, opts TableOptions) error {
 
 	_, err := io.WriteString(w, b.String())
 	return err
+}
+
+func renderBlockStack(b *strings.Builder, bs model.BlockStack) {
+	b.WriteString("\nblock stack:\n")
+	switch bs.Status {
+	case model.BlockStackSourceError:
+		fmt.Fprintf(b, "  [source_error] %s\n", bs.Reason)
+		return
+	case model.BlockStackNotApplicable:
+		fmt.Fprintf(b, "  (none: %s)\n", bs.Reason)
+		return
+	}
+
+	if len(bs.Devices) == 0 {
+		b.WriteString("  (empty)\n")
+		return
+	}
+
+	byName := make(map[string]model.BlockDevice, len(bs.Devices))
+	for _, d := range bs.Devices {
+		byName[d.Name] = d
+	}
+
+	rootName := bs.RootDevice
+	if rootName == "" {
+		rootName = bs.Devices[0].Name
+	}
+
+	visited := make(map[string]bool)
+	var walk func(name, prefix string, isRoot, isLast bool)
+	walk = func(name, prefix string, isRoot, isLast bool) {
+		dev, ok := byName[name]
+		if !ok {
+			branch := "└─ "
+			if !isLast {
+				branch = "├─ "
+			}
+			if isRoot {
+				fmt.Fprintf(b, "  %s (unresolved)\n", name)
+			} else {
+				fmt.Fprintf(b, "  %s%s%s (unresolved)\n", prefix, branch, name)
+			}
+			return
+		}
+
+		label := formatBlockDevice(dev)
+		if isRoot {
+			fmt.Fprintf(b, "  %s\n", label)
+		} else {
+			branch := "└─ "
+			if !isLast {
+				branch = "├─ "
+			}
+			fmt.Fprintf(b, "  %s%s%s\n", prefix, branch, label)
+		}
+
+		if visited[name] {
+			return
+		}
+		visited[name] = true
+
+		nextPrefix := prefix
+		if !isRoot {
+			if isLast {
+				nextPrefix += "   "
+			} else {
+				nextPrefix += "│  "
+			}
+		}
+
+		for i, slave := range dev.Slaves {
+			walk(slave, nextPrefix, false, i == len(dev.Slaves)-1)
+		}
+	}
+
+	walk(rootName, "", true, true)
+}
+
+func formatBlockDevice(d model.BlockDevice) string {
+	parts := []string{d.Kind}
+	if d.SizeBytes != nil && *d.SizeBytes > 0 {
+		parts = append(parts, FormatBytes(*d.SizeBytes))
+	}
+
+	if d.DM != nil {
+		if d.DM.VG != "" && d.DM.LV != "" {
+			parts = append(parts, d.DM.VG+"/"+d.DM.LV)
+		} else if d.DM.Name != "" {
+			parts = append(parts, d.DM.Name)
+		}
+		if d.DM.Thin {
+			parts = append(parts, "thin")
+		}
+	}
+
+	if d.MD != nil {
+		if d.MD.Level != "" {
+			parts = append(parts, d.MD.Level)
+		}
+		if d.MD.Degraded != nil && *d.MD.Degraded > 0 {
+			parts = append(parts, fmt.Sprintf("degraded=%d", *d.MD.Degraded))
+		}
+		if d.MD.SyncAction != "" && d.MD.SyncAction != "idle" {
+			parts = append(parts, "sync="+d.MD.SyncAction)
+		}
+	}
+
+	if d.RBD != nil {
+		if d.RBD.Pool != "" {
+			parts = append(parts, "pool="+d.RBD.Pool)
+		}
+		if d.RBD.Image != "" {
+			parts = append(parts, "image="+d.RBD.Image)
+		}
+	}
+
+	if d.BackingFile != "" {
+		parts = append(parts, "backing="+d.BackingFile)
+	}
+	if d.Serial != "" {
+		parts = append(parts, "serial="+d.Serial)
+	}
+	if d.Model != "" {
+		parts = append(parts, d.Model)
+	}
+	if d.ReadOnly {
+		parts = append(parts, "ro")
+	}
+	if d.Rotational != nil && len(d.Slaves) == 0 {
+		if *d.Rotational {
+			parts = append(parts, "HDD")
+		} else {
+			parts = append(parts, "SSD")
+		}
+	}
+
+	return fmt.Sprintf("%s (%s)", d.Name, strings.Join(parts, ", "))
 }
 
 func formatHeadline(r model.Report) string {

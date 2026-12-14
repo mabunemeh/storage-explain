@@ -108,3 +108,63 @@ func TestTableAndJSON(t *testing.T) {
 		t.Fatalf("unexpected JSON round-trip: %+v", roundTrip)
 	}
 }
+
+func TestRenderBlockStackTree(t *testing.T) {
+	size := uint64(100 * 1024 * 1024 * 1024)
+	rot := true
+	deg := 1
+	rep := model.Report{
+		SchemaVersion: model.SchemaVersion,
+		Target:        "/srv/pg",
+		WarnPercent:   85,
+		Mount: model.MountInfo{
+			MountPoint: "/srv/pg",
+			FSType:     "xfs",
+			Source:     "/dev/mapper/vgdata-pg",
+			Major:      253,
+			Minor:      1,
+		},
+		BlockStack: &model.BlockStack{
+			Status:     model.BlockStackOK,
+			RootDevice: "dm-1",
+			Devices: []model.BlockDevice{
+				{
+					Name:      "dm-1",
+					Kind:      "lvm",
+					SizeBytes: &size,
+					DM:        &model.DMInfo{Name: "vgdata-pg", VG: "vgdata", LV: "pg"},
+					Slaves:    []string{"md0"},
+				},
+				{
+					Name:      "md0",
+					Kind:      "mdraid",
+					SizeBytes: &size,
+					MD:        &model.MDInfo{Level: "raid1", Degraded: &deg, SyncAction: "recover"},
+					Slaves:    []string{"sda1", "sdb1"},
+				},
+				{Name: "sda1", Kind: "partition", SizeBytes: &size, Slaves: []string{"sda"}},
+				{Name: "sdb1", Kind: "partition", SizeBytes: &size, Slaves: []string{"sdb"}},
+				{Name: "sda", Kind: "disk", SizeBytes: &size, Model: "QEMU HARDDISK", Rotational: &rot},
+				{Name: "sdb", Kind: "disk", SizeBytes: &size, Model: "QEMU HARDDISK", Rotational: &rot},
+			},
+		},
+	}
+
+	var buf bytes.Buffer
+	if err := Table(&buf, rep, TableOptions{Wide: true}); err != nil {
+		t.Fatalf("Table failed: %v", err)
+	}
+	out := buf.String()
+	for _, want := range []string{
+		"block stack:",
+		"dm-1 (lvm, 100.0 GiB, vgdata/pg)",
+		"└─ md0 (mdraid, 100.0 GiB, raid1, degraded=1, sync=recover)",
+		"├─ sda1 (partition, 100.0 GiB)",
+		"│  └─ sda (disk, 100.0 GiB, QEMU HARDDISK, HDD)",
+		"└─ sdb1 (partition, 100.0 GiB)",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("table output missing %q:\n%s", want, out)
+		}
+	}
+}

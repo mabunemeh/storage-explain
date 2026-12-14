@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.1",
+  "schema_version": "0.2",
   "target": "/var/lib/kubelet/pods/4f2c9a1e-8b10-4a91-b3d2-0a1234567890/volumes/kubernetes.io~csi/pvc-8a3f1120-5e1c-4c09-a2d8-112233445566/mount/pgdata",
   "warn_percent": 85,
   "mount": {
@@ -23,6 +23,27 @@
       "inode64"
     ],
     "read_only": false
+  },
+  "block_stack": {
+    "status": "ok",
+    "root_device": "rbd0",
+    "devices": [
+      {
+        "name": "rbd0",
+        "major": 252,
+        "minor": 0,
+        "kind": "rbd",
+        "size_bytes": 53687091200,
+        "read_only": false,
+        "rotational": false,
+        "scheduler": "none",
+        "rbd": {
+          "pool": "ocs-storagecluster-cephblockpool",
+          "image": "csi-vol-8a3f1120-5e1c-4c09-a2d8-112233445566",
+          "cluster_fsid": "d2f1a8b0-1111-2222-3333-444455556666"
+        }
+      }
+    ]
   },
   "ceilings": [
     {

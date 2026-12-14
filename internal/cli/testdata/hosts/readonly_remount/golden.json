@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.1",
+  "schema_version": "0.2",
   "target": "/srv/data/wal",
   "warn_percent": 85,
   "mount": {
@@ -20,6 +20,33 @@
       "errors=remount-ro"
     ],
     "read_only": true
+  },
+  "block_stack": {
+    "status": "ok",
+    "root_device": "sdb1",
+    "devices": [
+      {
+        "name": "sdb1",
+        "major": 8,
+        "minor": 17,
+        "kind": "partition",
+        "size_bytes": 21474836480,
+        "read_only": true,
+        "slaves": [
+          "sdb"
+        ]
+      },
+      {
+        "name": "sdb",
+        "major": 8,
+        "minor": 16,
+        "kind": "disk",
+        "size_bytes": 21474836480,
+        "read_only": true,
+        "rotational": true,
+        "model": "QEMU HARDDISK"
+      }
+    ]
   },
   "ceilings": [
     {
@@ -52,6 +79,16 @@
       "code": "mount.readonly_remount",
       "severity": "warn",
       "message": "mount is read-only with errors=remount-ro (possible filesystem error remount)"
+    },
+    {
+      "code": "block.device_readonly",
+      "severity": "warn",
+      "message": "underlying block device sdb1 (partition) is read-only (ro=1)"
+    },
+    {
+      "code": "block.device_readonly",
+      "severity": "warn",
+      "message": "underlying block device sdb (disk) is read-only (ro=1)"
     }
   ],
   "summary": {

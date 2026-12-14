@@ -1,7 +1,7 @@
 package model
 
 // SchemaVersion identifies the JSON output contract for storage-explain.
-const SchemaVersion = "0.1"
+const SchemaVersion = "0.2"
 
 // Status describes the evaluation state of a single ceiling reading.
 type Status string
@@ -11,6 +11,15 @@ const (
 	StatusWarn        Status = "warn"
 	StatusUnmeasured  Status = "unmeasured"
 	StatusSourceError Status = "source_error"
+)
+
+// BlockStackStatus describes whether the block device stack was resolved.
+type BlockStackStatus string
+
+const (
+	BlockStackOK            BlockStackStatus = "ok"
+	BlockStackNotApplicable BlockStackStatus = "not_applicable"
+	BlockStackSourceError   BlockStackStatus = "source_error"
 )
 
 // Severity classifies a diagnostic finding.
@@ -23,15 +32,16 @@ const (
 
 // Report is the top-level structured output for a storage-explain inspection.
 // Fields are ordered intentionally for readable JSON output and extensible
-// across future milestones (block stack, Kubernetes/OpenShift, deleted FDs, fstab).
+// across future milestones (Kubernetes/OpenShift, deleted FDs, fstab).
 type Report struct {
-	SchemaVersion string    `json:"schema_version"`
-	Target        string    `json:"target"`
-	WarnPercent   int       `json:"warn_percent"`
-	Mount         MountInfo `json:"mount"`
-	Ceilings      []Ceiling `json:"ceilings"`
-	Findings      []Finding `json:"findings"`
-	Summary       Summary   `json:"summary"`
+	SchemaVersion string      `json:"schema_version"`
+	Target        string      `json:"target"`
+	WarnPercent   int         `json:"warn_percent"`
+	Mount         MountInfo   `json:"mount"`
+	BlockStack    *BlockStack `json:"block_stack,omitempty"`
+	Ceilings      []Ceiling   `json:"ceilings"`
+	Findings      []Finding   `json:"findings"`
+	Summary       Summary     `json:"summary"`
 }
 
 // MountInfo describes the resolved Linux mount backing the target path.
@@ -47,6 +57,60 @@ type MountInfo struct {
 	MountOptions []string `json:"mount_options"`
 	SuperOptions []string `json:"super_options"`
 	ReadOnly     bool     `json:"read_only"`
+}
+
+// BlockStack holds the traced Linux block device hierarchy under a mount.
+type BlockStack struct {
+	Status     BlockStackStatus `json:"status"`
+	Reason     string           `json:"reason,omitempty"`
+	RootDevice string           `json:"root_device,omitempty"`
+	Devices    []BlockDevice    `json:"devices,omitempty"`
+}
+
+// BlockDevice describes one layer in the Linux block stack (DM/LVM/LUKS/multipath,
+// MD RAID, partition, Ceph RBD, VirtIO, NVMe, loop, or SCSI disk).
+type BlockDevice struct {
+	Name        string   `json:"name"`
+	Major       int      `json:"major"`
+	Minor       int      `json:"minor"`
+	Kind        string   `json:"kind"`
+	SizeBytes   *uint64  `json:"size_bytes,omitempty"`
+	ReadOnly    bool     `json:"read_only"`
+	Rotational  *bool    `json:"rotational,omitempty"`
+	Scheduler   string   `json:"scheduler,omitempty"`
+	Vendor      string   `json:"vendor,omitempty"`
+	Model       string   `json:"model,omitempty"`
+	Serial      string   `json:"serial,omitempty"`
+	DM          *DMInfo  `json:"dm,omitempty"`
+	MD          *MDInfo  `json:"md,omitempty"`
+	RBD         *RBDInfo `json:"rbd,omitempty"`
+	BackingFile string   `json:"backing_file,omitempty"`
+	Slaves      []string `json:"slaves,omitempty"`
+}
+
+// DMInfo describes a Linux Device Mapper layer (LVM, dm-crypt/LUKS, multipath).
+type DMInfo struct {
+	Name string `json:"name"`
+	UUID string `json:"uuid,omitempty"`
+	VG   string `json:"vg,omitempty"`
+	LV   string `json:"lv,omitempty"`
+	Thin bool   `json:"thin,omitempty"`
+}
+
+// MDInfo describes a Linux MD software RAID layer.
+type MDInfo struct {
+	Level      string `json:"level"`
+	RaidDisks  *int   `json:"raid_disks,omitempty"`
+	Degraded   *int   `json:"degraded,omitempty"`
+	SyncAction string `json:"sync_action,omitempty"`
+	ArrayState string `json:"array_state,omitempty"`
+}
+
+// RBDInfo describes a Ceph RBD kernel block device from /sys/bus/rbd/devices/<id>.
+type RBDInfo struct {
+	Pool        string `json:"pool,omitempty"`
+	Image       string `json:"image,omitempty"`
+	ClusterFSID string `json:"cluster_fsid,omitempty"`
 }
 
 // Ceiling represents one measurable capacity limit on the storage path

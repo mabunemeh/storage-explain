@@ -1,0 +1,169 @@
+{
+  "schema_version": "0.2",
+  "target": "/var/lib/pgsql/data",
+  "warn_percent": 85,
+  "mount": {
+    "mount_id": 74,
+    "parent_id": 29,
+    "major": 253,
+    "minor": 1,
+    "root": "/",
+    "mount_point": "/var/lib/pgsql",
+    "fs_type": "xfs",
+    "source": "/dev/mapper/vg--data-pg--vol",
+    "mount_options": [
+      "rw",
+      "relatime"
+    ],
+    "super_options": [
+      "rw",
+      "attr2",
+      "inode64"
+    ],
+    "read_only": false
+  },
+  "block_stack": {
+    "status": "ok",
+    "root_device": "dm-1",
+    "devices": [
+      {
+        "name": "dm-1",
+        "major": 253,
+        "minor": 1,
+        "kind": "lvm",
+        "size_bytes": 107374182400,
+        "read_only": false,
+        "dm": {
+          "name": "vg--data-pg--vol",
+          "uuid": "LVM-9f2c8a104b3e41d28a01",
+          "vg": "vg-data",
+          "lv": "pg-vol"
+        },
+        "slaves": [
+          "dm-0"
+        ]
+      },
+      {
+        "name": "dm-0",
+        "major": 253,
+        "minor": 0,
+        "kind": "luks",
+        "size_bytes": 107374182400,
+        "read_only": false,
+        "dm": {
+          "name": "crypt_data",
+          "uuid": "CRYPT-LUKS2-77a1b2c3d4e5"
+        },
+        "slaves": [
+          "md0"
+        ]
+      },
+      {
+        "name": "md0",
+        "major": 9,
+        "minor": 0,
+        "kind": "mdraid",
+        "size_bytes": 107374182400,
+        "read_only": false,
+        "md": {
+          "level": "raid1",
+          "raid_disks": 2,
+          "degraded": 1,
+          "sync_action": "recover",
+          "array_state": "clean"
+        },
+        "slaves": [
+          "sda1",
+          "sdb1"
+        ]
+      },
+      {
+        "name": "sda1",
+        "major": 8,
+        "minor": 1,
+        "kind": "partition",
+        "size_bytes": 107374182400,
+        "read_only": false,
+        "slaves": [
+          "sda"
+        ]
+      },
+      {
+        "name": "sdb1",
+        "major": 8,
+        "minor": 17,
+        "kind": "partition",
+        "size_bytes": 107374182400,
+        "read_only": false,
+        "slaves": [
+          "sdb"
+        ]
+      },
+      {
+        "name": "sda",
+        "major": 8,
+        "minor": 0,
+        "kind": "disk",
+        "size_bytes": 107374182400,
+        "read_only": false,
+        "rotational": true,
+        "scheduler": "mq-deadline",
+        "model": "QEMU HARDDISK"
+      },
+      {
+        "name": "sdb",
+        "major": 8,
+        "minor": 16,
+        "kind": "disk",
+        "size_bytes": 107374182400,
+        "read_only": false,
+        "rotational": true,
+        "scheduler": "mq-deadline",
+        "model": "QEMU HARDDISK"
+      }
+    ]
+  },
+  "ceilings": [
+    {
+      "key": "blocks",
+      "name": "blocks",
+      "source": "statfs",
+      "limit": 107374182400,
+      "usage": 42949672960,
+      "headroom": 64424509440,
+      "used_percent": 40,
+      "unit": "bytes",
+      "status": "ok"
+    },
+    {
+      "key": "inodes",
+      "name": "inodes",
+      "source": "statfs",
+      "limit": 52428800,
+      "usage": 428800,
+      "headroom": 52000000,
+      "used_percent": 0.82,
+      "unit": "inodes",
+      "status": "ok"
+    }
+  ],
+  "findings": [
+    {
+      "code": "block.mdraid_degraded",
+      "severity": "warn",
+      "message": "MD RAID device md0 (raid1) is degraded (1 missing disk(s))"
+    },
+    {
+      "code": "block.mdraid_sync",
+      "severity": "info",
+      "message": "MD RAID device md0 sync_action is recover"
+    }
+  ],
+  "summary": {
+    "nearest": "blocks",
+    "total": 2,
+    "warned": 0,
+    "not_measured": 0,
+    "has_warnings": true
+  }
+}

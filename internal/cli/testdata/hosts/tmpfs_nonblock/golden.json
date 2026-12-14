@@ -1,0 +1,63 @@
+{
+  "schema_version": "0.2",
+  "target": "/run/app/socket",
+  "warn_percent": 85,
+  "mount": {
+    "mount_id": 35,
+    "parent_id": 29,
+    "major": 0,
+    "minor": 26,
+    "root": "/",
+    "mount_point": "/run",
+    "fs_type": "tmpfs",
+    "source": "tmpfs",
+    "mount_options": [
+      "rw",
+      "nosuid",
+      "nodev",
+      "noexec",
+      "relatime"
+    ],
+    "super_options": [
+      "rw",
+      "mode=755"
+    ],
+    "read_only": false
+  },
+  "block_stack": {
+    "status": "not_applicable",
+    "reason": "filesystem is not backed by a block device (major 0)"
+  },
+  "ceilings": [
+    {
+      "key": "blocks",
+      "name": "blocks",
+      "source": "statfs",
+      "limit": 1073741824,
+      "usage": 90701824,
+      "headroom": 983040000,
+      "used_percent": 8.45,
+      "unit": "bytes",
+      "status": "ok"
+    },
+    {
+      "key": "inodes",
+      "name": "inodes",
+      "source": "statfs",
+      "limit": 100000,
+      "usage": 1000,
+      "headroom": 99000,
+      "used_percent": 1,
+      "unit": "inodes",
+      "status": "ok"
+    }
+  ],
+  "findings": [],
+  "summary": {
+    "nearest": "blocks",
+    "total": 2,
+    "warned": 0,
+    "not_measured": 0,
+    "has_warnings": false
+  }
+}

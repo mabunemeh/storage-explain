@@ -26,24 +26,35 @@ Example output:
 
 ```text
 storage-explain
-nearest ceiling: inodes 96.0% (96000 of 100000)
-target: /var/lib/app/cache
-mount:  /var/lib/app (ext4, /dev/vdb, rw, 253:16)
+nearest ceiling: blocks 40.0% (40.0 GiB of 100.0 GiB)
+target: /var/lib/pgsql/data
+mount:  /var/lib/pgsql (xfs, /dev/mapper/vg--data-pg--vol, rw, 253:1)
 
-Name    Source  Limit     Usage    Headroom  Used   Unit    Status  Notes
-inodes  statfs  100000    96000    4000      96.0%  inodes  warn
-blocks  statfs  10.0 GiB  2.0 GiB  7.5 GiB   21.1%  bytes   ok      512.0 MiB reserved for root (non-root ceiling)
+Name    Source  Limit      Usage     Headroom  Used   Unit    Status  Notes
+blocks  statfs  100.0 GiB  40.0 GiB  60.0 GiB  40.0%  bytes   ok
+inodes  statfs  52428800   428800    52000000  0.8%   inodes  ok
+
+block stack:
+  dm-1 (lvm, 100.0 GiB, vg-data/pg-vol)
+  └─ dm-0 (luks, 100.0 GiB, crypt_data)
+     └─ md0 (mdraid, 100.0 GiB, raid1, degraded=1, sync=recover)
+        ├─ sda1 (partition, 100.0 GiB)
+        │  └─ sda (disk, 100.0 GiB, QEMU HARDDISK, HDD)
+        └─ sdb1 (partition, 100.0 GiB)
+           └─ sdb (disk, 100.0 GiB, QEMU HARDDISK, HDD)
 
 findings:
-  [warn] inodes usage 96.0% is at or above warn threshold 85%
+  [warn] MD RAID device md0 (raid1) is degraded (1 missing disk(s))
+  [info] MD RAID device md0 sync_action is recover
 ```
 
-### How ceilings are measured
+### What it inspects
 
 - **Blocks** are evaluated against the **non-root effective ceiling** (`used / (used + available)`), matching `df(1)` so root-reserved blocks (e.g. ext4's default 5%) do not mask an impending `ENOSPC` for non-root workloads and pods. Reserved space is called out explicitly in `Notes` and JSON (`reserved`).
 - **Inodes** are measured from `statfs(2)` (`files` / `ffree`). Filesystems that do not report total inodes (such as btrfs) appear as `unmeasured` instead of a misleading `0%`.
-- **Read-only remounts** (`ro` combined with `errors=remount-ro`) emit a `warn` finding and exit `1`, even when space usage is low.
-- **Partial reporting:** If a data source fails (e.g. `statfs` unavailable), `storage-explain` emits a `<source>.source_error` row rather than silently omitting it.
+- **Block device stack** traces `/sys/dev/block/<major>:<minor>` down through `slaves/` and partition parents: Device Mapper (`LVM` VG/LV, `dm-crypt`/LUKS, `multipath`), MD RAID (`level`, `degraded`, `sync_action`), Ceph RBD (`/sys/bus/rbd/devices`), VirtIO/Cinder serials, NVMe, loop, and SCSI disks.
+- **Findings** flag ceilings at/above `--warn`, read-only remounts (`ro` with `errors=remount-ro`), degraded MD RAID arrays, and read-only underlying block devices (`ro=1`).
+- **Partial reporting:** If a data source fails (e.g. `statfs` or `/sys/dev/block` unavailable), `storage-explain` emits an explicit `source_error` rather than silently omitting it.
 
 ### Exit codes
 

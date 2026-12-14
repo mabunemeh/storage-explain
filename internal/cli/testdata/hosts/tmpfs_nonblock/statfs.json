@@ -1,0 +1,10 @@
+{
+  "/run": {
+    "block_size": 4096,
+    "blocks": 262144,
+    "bfree": 240000,
+    "bavail": 240000,
+    "files": 100000,
+    "ffree": 99000
+  }
+}

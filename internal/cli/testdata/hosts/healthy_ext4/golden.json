@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.1",
+  "schema_version": "0.2",
   "target": "/var/lib/app/uploads",
   "warn_percent": 85,
   "mount": {
@@ -20,6 +20,23 @@
       "errors=remount-ro"
     ],
     "read_only": false
+  },
+  "block_stack": {
+    "status": "ok",
+    "root_device": "vdb",
+    "devices": [
+      {
+        "name": "vdb",
+        "major": 253,
+        "minor": 16,
+        "kind": "virtio",
+        "size_bytes": 10737418240,
+        "read_only": false,
+        "rotational": false,
+        "scheduler": "none",
+        "serial": "9f2c8a10-4b3e-41d2-8"
+      }
+    ]
   },
   "ceilings": [
     {
