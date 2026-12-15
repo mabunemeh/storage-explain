@@ -1,0 +1,2 @@
+29 1 259:2 / / rw,relatime shared:1 - xfs /dev/vda4 rw,seclabel
+130 29 253:16 / /var/lib/kubelet/pods/1f2e3d4c-5b6a-4789-9abc-def012345678/volumes/kubernetes.io~csi/pvc-cinder-9f2c8a10/mount rw,relatime shared:101 - ext4 /dev/vdb rw,seclabel,errors=remount-ro

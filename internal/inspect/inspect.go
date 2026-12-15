@@ -10,6 +10,7 @@ import (
 	"sort"
 
 	"github.com/mabunemeh/storage-explain/internal/blockstack"
+	"github.com/mabunemeh/storage-explain/internal/kubelet"
 	"github.com/mabunemeh/storage-explain/internal/model"
 	"github.com/mabunemeh/storage-explain/internal/mountinfo"
 	"github.com/mabunemeh/storage-explain/internal/statfs"
@@ -62,6 +63,7 @@ func Run(opts Options) (model.Report, error) {
 	}
 
 	bs := blockstack.Resolve(opts.Root, m.Major, m.Minor, m.Source)
+	k8s := kubelet.Inspect(opts.Root, m.MountPoint, m.FSType, bs)
 
 	reader := statfs.NewReader(opts.Root)
 	st, statErr := reader.Read(m.MountPoint)
@@ -114,6 +116,7 @@ func Run(opts Options) (model.Report, error) {
 	}
 
 	findings = append(findings, evaluateBlockStackFindings(bs, m)...)
+	findings = append(findings, evaluateKubernetesFindings(k8s)...)
 
 	summary := summarize(ceilings, findings)
 
@@ -126,11 +129,48 @@ func Run(opts Options) (model.Report, error) {
 		Target:        resolvedTarget,
 		WarnPercent:   opts.WarnPercent,
 		Mount:         mountModel,
+		Kubernetes:    k8s,
 		BlockStack:    &bs,
 		Ceilings:      ceilings,
 		Findings:      findings,
 		Summary:       summary,
 	}, nil
+}
+
+func evaluateKubernetesFindings(k8s *model.KubernetesInfo) []model.Finding {
+	if k8s == nil {
+		return nil
+	}
+	var out []model.Finding
+	if k8s.VolumePlugin == "empty-dir" && k8s.Medium == "memory" {
+		out = append(out, model.Finding{
+			Code:     "k8s.emptydir_memory",
+			Severity: model.SeverityInfo,
+			Message:  fmt.Sprintf("emptyDir volume %q uses memory medium (tmpfs; counts against pod memory limit)", k8s.VolumeName),
+		})
+	}
+	if k8s.DriverMode == "ephemeral" {
+		out = append(out, model.Finding{
+			Code:     "k8s.ephemeral_csi",
+			Severity: model.SeverityInfo,
+			Message:  "CSI volume is mounted in ephemeral mode (data does not outlive the pod)",
+		})
+	}
+	if k8s.Scope == "csi_globalmount" {
+		out = append(out, model.Finding{
+			Code:     "k8s.csi_globalmount",
+			Severity: model.SeverityInfo,
+			Message:  "target is a CSI node staging globalmount rather than a pod volume mount",
+		})
+	}
+	if k8s.VolumePlugin == "csi" && !k8s.VolDataRead && k8s.VolDataError != "" {
+		out = append(out, model.Finding{
+			Code:     "k8s.vol_data_unreadable",
+			Severity: model.SeverityInfo,
+			Message:  fmt.Sprintf("kubelet vol_data.json could not be read (%s)", k8s.VolDataError),
+		})
+	}
+	return out
 }
 
 func evaluateBlockStackFindings(bs model.BlockStack, m mountinfo.Entry) []model.Finding {

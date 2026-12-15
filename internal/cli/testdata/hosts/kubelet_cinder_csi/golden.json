@@ -1,0 +1,92 @@
+{
+  "schema_version": "0.3",
+  "target": "/var/lib/kubelet/pods/1f2e3d4c-5b6a-4789-9abc-def012345678/volumes/kubernetes.io~csi/pvc-cinder-9f2c8a10/mount/mysql",
+  "warn_percent": 85,
+  "mount": {
+    "mount_id": 130,
+    "parent_id": 29,
+    "major": 253,
+    "minor": 16,
+    "root": "/",
+    "mount_point": "/var/lib/kubelet/pods/1f2e3d4c-5b6a-4789-9abc-def012345678/volumes/kubernetes.io~csi/pvc-cinder-9f2c8a10/mount",
+    "fs_type": "ext4",
+    "source": "/dev/vdb",
+    "mount_options": [
+      "rw",
+      "relatime"
+    ],
+    "super_options": [
+      "rw",
+      "seclabel",
+      "errors=remount-ro"
+    ],
+    "read_only": false
+  },
+  "kubernetes": {
+    "scope": "pod_volume",
+    "volume_plugin": "csi",
+    "pod_uid": "1f2e3d4c-5b6a-4789-9abc-def012345678",
+    "volume_name": "pvc-cinder-9f2c8a10",
+    "pv_name": "pvc-cinder-9f2c8a10",
+    "csi_driver": "cinder.csi.openstack.org",
+    "driver_hint": "OpenStack Cinder CSI",
+    "volume_handle": "9f2c8a10-4b3e-41d2-8a01-1234567890ab",
+    "driver_mode": "persistent",
+    "node_name": "ocp-worker-ostack-01",
+    "attachment_id": "csi-cinder-attach-01",
+    "vol_data_read": true,
+    "matched_device": "vdb",
+    "match_reason": "virtio/disk serial prefix matches volume_handle"
+  },
+  "block_stack": {
+    "status": "ok",
+    "root_device": "vdb",
+    "devices": [
+      {
+        "name": "vdb",
+        "major": 253,
+        "minor": 16,
+        "kind": "virtio",
+        "size_bytes": 21474836480,
+        "read_only": false,
+        "rotational": false,
+        "scheduler": "none",
+        "serial": "9f2c8a10-4b3e-41d2-8"
+      }
+    ]
+  },
+  "ceilings": [
+    {
+      "key": "blocks",
+      "name": "blocks",
+      "source": "statfs",
+      "limit": 21474836480,
+      "usage": 10737418240,
+      "headroom": 9663676416,
+      "reserved": 1073741824,
+      "used_percent": 52.63,
+      "unit": "bytes",
+      "status": "ok",
+      "notes": "1.0 GiB reserved for root (non-root ceiling)"
+    },
+    {
+      "key": "inodes",
+      "name": "inodes",
+      "source": "statfs",
+      "limit": 1310720,
+      "usage": 30720,
+      "headroom": 1280000,
+      "used_percent": 2.34,
+      "unit": "inodes",
+      "status": "ok"
+    }
+  ],
+  "findings": [],
+  "summary": {
+    "nearest": "blocks",
+    "total": 2,
+    "warned": 0,
+    "not_measured": 0,
+    "has_warnings": false
+  }
+}

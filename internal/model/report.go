@@ -1,7 +1,7 @@
 package model
 
 // SchemaVersion identifies the JSON output contract for storage-explain.
-const SchemaVersion = "0.2"
+const SchemaVersion = "0.3"
 
 // Status describes the evaluation state of a single ceiling reading.
 type Status string
@@ -34,14 +34,15 @@ const (
 // Fields are ordered intentionally for readable JSON output and extensible
 // across future milestones (Kubernetes/OpenShift, deleted FDs, fstab).
 type Report struct {
-	SchemaVersion string      `json:"schema_version"`
-	Target        string      `json:"target"`
-	WarnPercent   int         `json:"warn_percent"`
-	Mount         MountInfo   `json:"mount"`
-	BlockStack    *BlockStack `json:"block_stack,omitempty"`
-	Ceilings      []Ceiling   `json:"ceilings"`
-	Findings      []Finding   `json:"findings"`
-	Summary       Summary     `json:"summary"`
+	SchemaVersion string          `json:"schema_version"`
+	Target        string          `json:"target"`
+	WarnPercent   int             `json:"warn_percent"`
+	Mount         MountInfo       `json:"mount"`
+	Kubernetes    *KubernetesInfo `json:"kubernetes,omitempty"`
+	BlockStack    *BlockStack     `json:"block_stack,omitempty"`
+	Ceilings      []Ceiling       `json:"ceilings"`
+	Findings      []Finding       `json:"findings"`
+	Summary       Summary         `json:"summary"`
 }
 
 // MountInfo describes the resolved Linux mount backing the target path.
@@ -57,6 +58,28 @@ type MountInfo struct {
 	MountOptions []string `json:"mount_options"`
 	SuperOptions []string `json:"super_options"`
 	ReadOnly     bool     `json:"read_only"`
+}
+
+// KubernetesInfo describes node-side Kubernetes or OpenShift volume metadata
+// inferred from kubelet mount layouts and vol_data.json, correlated with the
+// underlying block stack when possible.
+type KubernetesInfo struct {
+	Scope         string `json:"scope"`
+	VolumePlugin  string `json:"volume_plugin"`
+	PodUID        string `json:"pod_uid,omitempty"`
+	VolumeName    string `json:"volume_name,omitempty"`
+	PVName        string `json:"pv_name,omitempty"`
+	CSIDriver     string `json:"csi_driver,omitempty"`
+	DriverHint    string `json:"driver_hint,omitempty"`
+	VolumeHandle  string `json:"volume_handle,omitempty"`
+	DriverMode    string `json:"driver_mode,omitempty"`
+	NodeName      string `json:"node_name,omitempty"`
+	AttachmentID  string `json:"attachment_id,omitempty"`
+	Medium        string `json:"medium,omitempty"`
+	VolDataRead   bool   `json:"vol_data_read"`
+	VolDataError  string `json:"vol_data_error,omitempty"`
+	MatchedDevice string `json:"matched_device,omitempty"`
+	MatchReason   string `json:"match_reason,omitempty"`
 }
 
 // BlockStack holds the traced Linux block device hierarchy under a mount.

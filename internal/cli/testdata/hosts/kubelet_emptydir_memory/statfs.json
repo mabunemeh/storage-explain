@@ -1,0 +1,10 @@
+{
+  "/var/lib/kubelet/pods/77778888-9999-4aaa-8bbb-ccccddddeeee/volumes/kubernetes.io~empty-dir/app-cache": {
+    "block_size": 4096,
+    "blocks": 131072,
+    "bfree": 100000,
+    "bavail": 100000,
+    "files": 100000,
+    "ffree": 99000
+  }
+}

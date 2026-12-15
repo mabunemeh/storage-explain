@@ -168,3 +168,49 @@ func TestRenderBlockStackTree(t *testing.T) {
 		}
 	}
 }
+
+func TestRenderKubernetesSection(t *testing.T) {
+	rep := model.Report{
+		SchemaVersion: model.SchemaVersion,
+		Target:        "/var/lib/kubelet/pods/pod-1/volumes/kubernetes.io~csi/pvc-1/mount/data",
+		WarnPercent:   85,
+		Mount: model.MountInfo{
+			MountPoint: "/var/lib/kubelet/pods/pod-1/volumes/kubernetes.io~csi/pvc-1/mount",
+			FSType:     "ext4",
+			Source:     "/dev/vdb",
+			Major:      253,
+			Minor:      16,
+		},
+		Kubernetes: &model.KubernetesInfo{
+			Scope:         "pod_volume",
+			VolumePlugin:  "csi",
+			PodUID:        "pod-1",
+			PVName:        "pvc-1",
+			CSIDriver:     "cinder.csi.openstack.org",
+			DriverHint:    "OpenStack Cinder CSI",
+			VolumeHandle:  "9f2c8a10-4b3e-41d2-8a01-1234567890ab",
+			DriverMode:    "persistent",
+			VolDataRead:   true,
+			MatchedDevice: "vdb",
+			MatchReason:   "virtio/disk serial prefix matches volume_handle",
+		},
+	}
+
+	var buf bytes.Buffer
+	if err := Table(&buf, rep, TableOptions{Wide: true}); err != nil {
+		t.Fatalf("Table failed: %v", err)
+	}
+	out := buf.String()
+	for _, want := range []string{
+		"kubernetes:",
+		"scope:   pod_volume (csi)",
+		"pod uid: pod-1",
+		"pv:      pvc-1",
+		"driver:  cinder.csi.openstack.org (OpenStack Cinder CSI)",
+		"device:  vdb (virtio/disk serial prefix matches volume_handle)",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("table output missing %q:\n%s", want, out)
+		}
+	}
+}

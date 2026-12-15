@@ -1,0 +1,2 @@
+29 1 259:2 / / rw,relatime shared:1 - xfs /dev/nvme0n1p4 rw,seclabel
+142 29 253:0 / /var/lib/kubelet/pods/aa11bb22-cc33-4dd4-8ee5-ff6677889900/volumes/kubernetes.io~csi/pvc-lvms-6b2e91f0/mount rw,relatime shared:110 - xfs /dev/mapper/vg1-6b2e91f0--7c12--4c91--9e11--deadbeef0001 rw,seclabel

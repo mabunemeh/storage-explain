@@ -172,6 +172,40 @@ func TestRunDegradedMDRaidAndReadOnlyDeviceFindings(t *testing.T) {
 	}
 }
 
+func TestRunKubeletEmptyDirMemoryFinding(t *testing.T) {
+	root := t.TempDir()
+	mp := "/var/lib/kubelet/pods/9999-aaaa/volumes/kubernetes.io~empty-dir/scratch"
+	writeFile(t, filepath.Join(root, "proc/self/mountinfo"),
+		"44 29 0:51 / "+mp+" rw,relatime - tmpfs tmpfs rw,size=1048576k\n")
+	writeFile(t, filepath.Join(root, "statfs.json"), `{
+  "`+mp+`": {
+    "block_size": 4096,
+    "blocks": 262144,
+    "bfree": 200000,
+    "bavail": 200000,
+    "files": 100000,
+    "ffree": 99500
+  }
+}`)
+
+	rep, err := Run(Options{Target: mp + "/tmpfile", Root: root, WarnPercent: 85})
+	if err != nil {
+		t.Fatalf("Run failed: %v", err)
+	}
+	if rep.Kubernetes == nil || rep.Kubernetes.Medium != "memory" || rep.Kubernetes.VolumeName != "scratch" {
+		t.Fatalf("unexpected KubernetesInfo: %+v", rep.Kubernetes)
+	}
+	found := false
+	for _, f := range rep.Findings {
+		if f.Code == "k8s.emptydir_memory" && f.Severity == model.SeverityInfo {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("expected k8s.emptydir_memory info finding, got %+v", rep.Findings)
+	}
+}
+
 func TestRunNothingReportable(t *testing.T) {
 	root := t.TempDir()
 	_, err := Run(Options{Target: "/anything", Root: root, WarnPercent: 85})

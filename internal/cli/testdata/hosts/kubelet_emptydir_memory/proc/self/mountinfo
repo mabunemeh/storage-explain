@@ -1,0 +1,2 @@
+29 1 259:2 / / rw,relatime shared:1 - xfs /dev/nvme0n1p4 rw
+155 29 0:72 / /var/lib/kubelet/pods/77778888-9999-4aaa-8bbb-ccccddddeeee/volumes/kubernetes.io~empty-dir/app-cache rw,relatime shared:120 - tmpfs tmpfs rw,size=524288k

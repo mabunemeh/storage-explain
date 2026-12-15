@@ -1,0 +1,7 @@
+{
+  "specVolID": "pvc-lvms-6b2e91f0",
+  "volumeHandle": "6b2e91f0-7c12-4c91-9e11-deadbeef0001",
+  "driverName": "topolvm.io",
+  "nodeName": "sno-01.ocp.internal",
+  "driverMode": "persistent"
+}

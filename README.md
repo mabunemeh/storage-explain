@@ -53,7 +53,8 @@ findings:
 - **Blocks** are evaluated against the **non-root effective ceiling** (`used / (used + available)`), matching `df(1)` so root-reserved blocks (e.g. ext4's default 5%) do not mask an impending `ENOSPC` for non-root workloads and pods. Reserved space is called out explicitly in `Notes` and JSON (`reserved`).
 - **Inodes** are measured from `statfs(2)` (`files` / `ffree`). Filesystems that do not report total inodes (such as btrfs) appear as `unmeasured` instead of a misleading `0%`.
 - **Block device stack** traces `/sys/dev/block/<major>:<minor>` down through `slaves/` and partition parents: Device Mapper (`LVM` VG/LV, `dm-crypt`/LUKS, `multipath`), MD RAID (`level`, `degraded`, `sync_action`), Ceph RBD (`/sys/bus/rbd/devices`), VirtIO/Cinder serials, NVMe, loop, and SCSI disks.
-- **Findings** flag ceilings at/above `--warn`, read-only remounts (`ro` with `errors=remount-ro`), degraded MD RAID arrays, and read-only underlying block devices (`ro=1`).
+- **Node-side Kubernetes / OpenShift correlation** detects kubelet volume layouts (`kubernetes.io~csi`, `empty-dir`, `local-volume`, CSI `globalmount`), reads `vol_data.json` (including under `--root /host` inside `oc debug node`), identifies CSI drivers (OpenShift ODF Ceph RBD/CephFS, OpenStack Cinder CSI, OpenShift LVMS/TopoLVM, etc.), and correlates `volumeHandle` with the underlying RBD image, VirtIO serial, or LVM logical volume.
+- **Findings** flag ceilings at/above `--warn`, read-only remounts (`ro` with `errors=remount-ro`), degraded MD RAID arrays, read-only underlying block devices (`ro=1`), and memory-backed `emptyDir` / ephemeral CSI volumes.
 - **Partial reporting:** If a data source fails (e.g. `statfs` or `/sys/dev/block` unavailable), `storage-explain` emits an explicit `source_error` rather than silently omitting it.
 
 ### Exit codes

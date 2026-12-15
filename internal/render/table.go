@@ -31,6 +31,10 @@ func Table(w io.Writer, r model.Report, opts TableOptions) error {
 	fmt.Fprintf(&b, "mount:  %s (%s, %s, %s, %d:%d)\n",
 		r.Mount.MountPoint, r.Mount.FSType, r.Mount.Source, access, r.Mount.Major, r.Mount.Minor)
 
+	if r.Kubernetes != nil {
+		renderKubernetes(&b, *r.Kubernetes)
+	}
+
 	headers := []string{"Name", "Source", "Limit", "Usage", "Headroom", "Used", "Unit", "Status", "Notes"}
 	rows := make([][]string, 0, len(r.Ceilings))
 	for _, c := range r.Ceilings {
@@ -97,6 +101,49 @@ func Table(w io.Writer, r model.Report, opts TableOptions) error {
 
 	_, err := io.WriteString(w, b.String())
 	return err
+}
+
+func renderKubernetes(b *strings.Builder, k model.KubernetesInfo) {
+	b.WriteString("\nkubernetes:\n")
+	fmt.Fprintf(b, "  scope:   %s (%s)\n", k.Scope, k.VolumePlugin)
+	if k.PodUID != "" {
+		fmt.Fprintf(b, "  pod uid: %s\n", k.PodUID)
+	}
+	if k.PVName != "" {
+		fmt.Fprintf(b, "  pv:      %s\n", k.PVName)
+	}
+	if k.VolumeName != "" && k.VolumeName != k.PVName {
+		fmt.Fprintf(b, "  volume:  %s\n", k.VolumeName)
+	}
+	if k.Medium != "" {
+		fmt.Fprintf(b, "  medium:  %s\n", k.Medium)
+	}
+	if k.CSIDriver != "" {
+		if k.DriverHint != "" {
+			fmt.Fprintf(b, "  driver:  %s (%s)\n", k.CSIDriver, k.DriverHint)
+		} else {
+			fmt.Fprintf(b, "  driver:  %s\n", k.CSIDriver)
+		}
+	}
+	if k.VolumeHandle != "" {
+		fmt.Fprintf(b, "  handle:  %s\n", k.VolumeHandle)
+	}
+	if k.DriverMode != "" && k.DriverMode != "persistent" {
+		fmt.Fprintf(b, "  mode:    %s\n", k.DriverMode)
+	}
+	if k.NodeName != "" {
+		fmt.Fprintf(b, "  node:    %s\n", k.NodeName)
+	}
+	if k.MatchedDevice != "" {
+		if k.MatchReason != "" {
+			fmt.Fprintf(b, "  device:  %s (%s)\n", k.MatchedDevice, k.MatchReason)
+		} else {
+			fmt.Fprintf(b, "  device:  %s\n", k.MatchedDevice)
+		}
+	}
+	if k.VolumePlugin == "csi" && !k.VolDataRead && k.VolDataError != "" {
+		fmt.Fprintf(b, "  vol_data: unavailable (%s)\n", k.VolDataError)
+	}
 }
 
 func renderBlockStack(b *strings.Builder, bs model.BlockStack) {

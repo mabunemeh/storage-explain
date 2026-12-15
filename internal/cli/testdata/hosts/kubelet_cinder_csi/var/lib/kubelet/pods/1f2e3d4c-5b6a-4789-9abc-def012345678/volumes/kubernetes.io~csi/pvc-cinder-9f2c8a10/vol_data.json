@@ -1,0 +1,8 @@
+{
+  "specVolID": "pvc-cinder-9f2c8a10",
+  "volumeHandle": "9f2c8a10-4b3e-41d2-8a01-1234567890ab",
+  "driverName": "cinder.csi.openstack.org",
+  "nodeName": "ocp-worker-ostack-01",
+  "attachmentID": "csi-cinder-attach-01",
+  "driverMode": "persistent"
+}

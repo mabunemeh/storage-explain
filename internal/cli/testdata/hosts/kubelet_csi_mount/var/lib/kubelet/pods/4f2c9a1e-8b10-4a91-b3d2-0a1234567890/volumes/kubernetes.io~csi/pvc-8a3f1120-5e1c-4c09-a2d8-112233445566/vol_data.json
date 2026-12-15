@@ -1,0 +1,9 @@
+{
+  "specVolID": "pvc-8a3f1120-5e1c-4c09-a2d8-112233445566",
+  "specName": "pvc-8a3f1120-5e1c-4c09-a2d8-112233445566",
+  "volumeHandle": "0001-0011-openshift-storage-0000000000000001-8a3f1120-5e1c-4c09-a2d8-112233445566",
+  "driverName": "openshift-storage.rbd.csi.ceph.com",
+  "nodeName": "worker-0.ocp.internal",
+  "attachmentID": "csi-9e4f1a2b3c4d5e6f",
+  "driverMode": "persistent"
+}
