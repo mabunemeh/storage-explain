@@ -15,11 +15,15 @@ Requires Go 1.25 or newer.
 ## Usage
 
 ```sh
-storage-explain show /var/lib/app              # human-readable table
+storage-explain show /var/lib/app              # host mount, ceilings, block stack
 storage-explain show /var/lib/app --json       # machine-readable, exact integers
 storage-explain show /var/lib/app --warn 90    # custom warning threshold (default 85)
 storage-explain show /var/lib/app --wide       # show notes without terminal truncation
 storage-explain show /var --root /host         # inspect host root (e.g. inside oc debug node)
+
+storage-explain pvc -n prod data-db-0          # cluster PVC -> PV -> StorageClass -> Pods
+storage-explain pv pvc-8a3f1120                # cluster PV -> PVC -> StorageClass -> Pods
+storage-explain pvc -n prod data-db-0 --json   # machine-readable cluster report
 ```
 
 Example output:
@@ -54,6 +58,7 @@ findings:
 - **Inodes** are measured from `statfs(2)` (`files` / `ffree`). Filesystems that do not report total inodes (such as btrfs) appear as `unmeasured` instead of a misleading `0%`.
 - **Block device stack** traces `/sys/dev/block/<major>:<minor>` down through `slaves/` and partition parents: Device Mapper (`LVM` VG/LV, `dm-crypt`/LUKS, `multipath`), MD RAID (`level`, `degraded`, `sync_action`), Ceph RBD (`/sys/bus/rbd/devices`), VirtIO/Cinder serials, NVMe, loop, and SCSI disks.
 - **Node-side Kubernetes / OpenShift correlation** detects kubelet volume layouts (`kubernetes.io~csi`, `empty-dir`, `local-volume`, CSI `globalmount`), reads `vol_data.json` (including under `--root /host` inside `oc debug node`), identifies CSI drivers (OpenShift ODF Ceph RBD/CephFS, OpenStack Cinder CSI, OpenShift LVMS/TopoLVM, etc.), and correlates `volumeHandle` with the underlying RBD image, VirtIO serial, or LVM logical volume.
+- **Cluster-side `pvc` & `pv` inspection** queries `oc` (auto-falling back to `kubectl`, read-only `-o json`) or offline JSON fixtures under `--root <dir>/k8s/` to resolve `PVC → PV → StorageClass → VolumeAttachments → mounting Pods`, surfacing `Pending`/`Lost`/`Released` phases, `FileSystemResizePending`, `allowVolumeExpansion: false`, `ReclaimPolicy: Delete`, CSI attachment errors, `ReadWriteOnce` multi-node pod conflicts, and OpenShift `fsGroup`/SELinux relabeling notes.
 - **Findings** flag ceilings at/above `--warn`, read-only remounts (`ro` with `errors=remount-ro`), degraded MD RAID arrays, read-only underlying block devices (`ro=1`), and memory-backed `emptyDir` / ephemeral CSI volumes.
 - **Partial reporting:** If a data source fails (e.g. `statfs` or `/sys/dev/block` unavailable), `storage-explain` emits an explicit `source_error` rather than silently omitting it.
 
@@ -68,8 +73,8 @@ findings:
 ## Development
 
 ```sh
-go test -race ./...                                  # unit + offline fixture tests
-go test ./internal/cli -run TestHostsFixtures -update # regenerate golden fixture outputs
+go test -race ./...                                              # unit + offline host & cluster fixtures
+go test ./internal/cli -run 'Test(Hosts|Cluster)Fixtures' -update # regenerate golden fixture outputs
 go vet ./...
 ```
 

@@ -1,0 +1,25 @@
+{
+  "items": [
+    {
+      "metadata": {"name": "csi-cinder-attach-01"},
+      "spec": {
+        "attacher": "cinder.csi.openstack.org",
+        "nodeName": "ocp-worker-ostack-01",
+        "source": {"persistentVolumeName": "pvc-cinder-9f2c8a10"}
+      },
+      "status": {"attached": true}
+    },
+    {
+      "metadata": {"name": "csi-cinder-attach-02"},
+      "spec": {
+        "attacher": "cinder.csi.openstack.org",
+        "nodeName": "ocp-worker-ostack-02",
+        "source": {"persistentVolumeName": "pvc-cinder-9f2c8a10"}
+      },
+      "status": {
+        "attached": false,
+        "attachError": {"message": "volume is already attached to node ocp-worker-ostack-01"}
+      }
+    }
+  ]
+}

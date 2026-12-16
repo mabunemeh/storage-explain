@@ -1,0 +1,17 @@
+{
+  "metadata": {"name": "pvc-lvms-6b2e91f0"},
+  "spec": {
+    "capacity": {"storage": "10Gi"},
+    "accessModes": ["ReadWriteOnce"],
+    "volumeMode": "Filesystem",
+    "persistentVolumeReclaimPolicy": "Retain",
+    "storageClassName": "lvms-vg1",
+    "claimRef": {"namespace": "infra", "name": "loki-wal"},
+    "csi": {
+      "driver": "topolvm.io",
+      "volumeHandle": "6b2e91f0-7c12-4c91-9e11-deadbeef0001",
+      "fsType": "xfs"
+    }
+  },
+  "status": {"phase": "Bound"}
+}

@@ -1,0 +1,17 @@
+{
+  "metadata": {"name": "pvc-legacy-cinder-01"},
+  "spec": {
+    "capacity": {"storage": "100Gi"},
+    "accessModes": ["ReadWriteOnce"],
+    "volumeMode": "Filesystem",
+    "persistentVolumeReclaimPolicy": "Retain",
+    "storageClassName": "cinder-retain",
+    "claimRef": {"namespace": "legacy", "name": "old-app-data"},
+    "csi": {
+      "driver": "cinder.csi.openstack.org",
+      "volumeHandle": "11223344-5566-4777-8888-99aabbccddee",
+      "fsType": "ext4"
+    }
+  },
+  "status": {"phase": "Released"}
+}

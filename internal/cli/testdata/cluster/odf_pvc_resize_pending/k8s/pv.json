@@ -1,0 +1,20 @@
+{
+  "metadata": {
+    "name": "pvc-8a3f1120-5e1c-4c09-a2d8-112233445566",
+    "uid": "b2c3d4e5-1111-4222-8333-000000000002"
+  },
+  "spec": {
+    "capacity": {"storage": "50Gi"},
+    "accessModes": ["ReadWriteOnce"],
+    "volumeMode": "Filesystem",
+    "persistentVolumeReclaimPolicy": "Delete",
+    "storageClassName": "ocs-storagecluster-ceph-rbd",
+    "claimRef": {"namespace": "prod", "name": "data-db-0"},
+    "csi": {
+      "driver": "openshift-storage.rbd.csi.ceph.com",
+      "volumeHandle": "0001-0011-openshift-storage-0000000000000001-8a3f1120-5e1c-4c09-a2d8-112233445566",
+      "fsType": "xfs"
+    }
+  },
+  "status": {"phase": "Bound"}
+}

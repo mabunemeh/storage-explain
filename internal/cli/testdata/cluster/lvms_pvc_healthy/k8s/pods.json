@@ -1,0 +1,21 @@
+{
+  "items": [
+    {
+      "metadata": {"name": "loki-0", "namespace": "infra"},
+      "spec": {
+        "nodeName": "sno-01.ocp.internal",
+        "securityContext": {
+          "fsGroup": 10001,
+          "fsGroupChangePolicy": "OnRootMismatch"
+        },
+        "volumes": [
+          {"name": "wal", "persistentVolumeClaim": {"claimName": "loki-wal"}}
+        ],
+        "containers": [
+          {"name": "loki", "volumeMounts": [{"name": "wal", "mountPath": "/var/loki/wal"}]}
+        ]
+      },
+      "status": {"phase": "Running"}
+    }
+  ]
+}

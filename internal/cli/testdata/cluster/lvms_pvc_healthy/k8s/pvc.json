@@ -1,0 +1,15 @@
+{
+  "metadata": {"name": "loki-wal", "namespace": "infra"},
+  "spec": {
+    "volumeName": "pvc-lvms-6b2e91f0",
+    "storageClassName": "lvms-vg1",
+    "accessModes": ["ReadWriteOnce"],
+    "volumeMode": "Filesystem",
+    "resources": {"requests": {"storage": "10Gi"}}
+  },
+  "status": {
+    "phase": "Bound",
+    "accessModes": ["ReadWriteOnce"],
+    "capacity": {"storage": "10Gi"}
+  }
+}

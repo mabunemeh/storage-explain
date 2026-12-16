@@ -1,0 +1,17 @@
+{
+  "metadata": {"name": "pvc-cinder-9f2c8a10"},
+  "spec": {
+    "capacity": {"storage": "20Gi"},
+    "accessModes": ["ReadWriteOnce"],
+    "volumeMode": "Filesystem",
+    "persistentVolumeReclaimPolicy": "Delete",
+    "storageClassName": "standard-cinder",
+    "claimRef": {"namespace": "apps", "name": "mysql-data"},
+    "csi": {
+      "driver": "cinder.csi.openstack.org",
+      "volumeHandle": "9f2c8a10-4b3e-41d2-8a01-1234567890ab",
+      "fsType": "ext4"
+    }
+  },
+  "status": {"phase": "Bound"}
+}

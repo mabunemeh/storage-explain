@@ -1,0 +1,7 @@
+{
+  "metadata": {"name": "ocs-storagecluster-ceph-rbd"},
+  "provisioner": "openshift-storage.rbd.csi.ceph.com",
+  "reclaimPolicy": "Delete",
+  "volumeBindingMode": "Immediate",
+  "allowVolumeExpansion": true
+}

@@ -1,0 +1,31 @@
+{
+  "items": [
+    {
+      "metadata": {
+        "name": "db-0",
+        "namespace": "prod",
+        "uid": "4f2c9a1e-8b10-4a91-b3d2-0a1234567890"
+      },
+      "spec": {
+        "nodeName": "worker-0.ocp.internal",
+        "securityContext": {
+          "fsGroup": 1000680000,
+          "fsGroupChangePolicy": "OnRootMismatch",
+          "seLinuxOptions": {"level": "s0:c26,c15"}
+        },
+        "volumes": [
+          {"name": "pgdata", "persistentVolumeClaim": {"claimName": "data-db-0"}}
+        ],
+        "containers": [
+          {
+            "name": "postgres",
+            "volumeMounts": [
+              {"name": "pgdata", "mountPath": "/var/lib/postgresql/data"}
+            ]
+          }
+        ]
+      },
+      "status": {"phase": "Running"}
+    }
+  ]
+}

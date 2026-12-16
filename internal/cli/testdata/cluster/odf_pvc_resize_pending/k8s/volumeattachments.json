@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "metadata": {"name": "csi-9e4f1a2b3c4d5e6f"},
+      "spec": {
+        "attacher": "openshift-storage.rbd.csi.ceph.com",
+        "nodeName": "worker-0.ocp.internal",
+        "source": {"persistentVolumeName": "pvc-8a3f1120-5e1c-4c09-a2d8-112233445566"}
+      },
+      "status": {"attached": true}
+    }
+  ]
+}

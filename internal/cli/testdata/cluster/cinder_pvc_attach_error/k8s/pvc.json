@@ -1,0 +1,19 @@
+{
+  "metadata": {
+    "name": "mysql-data",
+    "namespace": "apps",
+    "uid": "c1d2e3f4-2222-4333-8444-000000000001"
+  },
+  "spec": {
+    "volumeName": "pvc-cinder-9f2c8a10",
+    "storageClassName": "standard-cinder",
+    "accessModes": ["ReadWriteOnce"],
+    "volumeMode": "Filesystem",
+    "resources": {"requests": {"storage": "20Gi"}}
+  },
+  "status": {
+    "phase": "Bound",
+    "accessModes": ["ReadWriteOnce"],
+    "capacity": {"storage": "20Gi"}
+  }
+}

@@ -214,3 +214,81 @@ func TestRenderKubernetesSection(t *testing.T) {
 		}
 	}
 }
+
+func TestRenderClusterTableAndJSON(t *testing.T) {
+	rep := model.ClusterReport{
+		SchemaVersion: model.ClusterSchemaVersion,
+		Kind:          "pvc",
+		Target:        "prod/data-db-0",
+		Source:        "fixture",
+		PVC: &model.PVCSummary{
+			Namespace:   "prod",
+			Name:        "data-db-0",
+			Phase:       "Bound",
+			Requested:   "100Gi",
+			Capacity:    "50Gi",
+			AccessModes: []string{"ReadWriteOnce"},
+			VolumeMode:  "Filesystem",
+		},
+		PV: &model.PVSummary{
+			Name:          "pvc-8a3f",
+			Phase:         "Bound",
+			Capacity:      "50Gi",
+			ReclaimPolicy: "Delete",
+			BackendKind:   "csi",
+			CSI: &model.PVCSIInfo{
+				Driver:       "openshift-storage.rbd.csi.ceph.com",
+				DriverHint:   "Ceph RBD / OpenShift ODF",
+				VolumeHandle: "0001-0011-8a3f",
+				FSType:       "xfs",
+			},
+		},
+		StorageClass: &model.StorageClassInfo{
+			Name:                 "ocs-storagecluster-ceph-rbd",
+			AllowVolumeExpansion: true,
+			VolumeBindingMode:    "Immediate",
+			ReclaimPolicy:        "Delete",
+		},
+		Attachments: []model.AttachmentInfo{
+			{Name: "csi-att-1", NodeName: "worker-0", Attached: true, Attacher: "openshift-storage.rbd.csi.ceph.com"},
+		},
+		Pods: []model.PodMountInfo{
+			{Namespace: "prod", Name: "db-0", Phase: "Running", NodeName: "worker-0", MountPaths: []string{"/var/lib/pgsql"}},
+		},
+		SourceErrors: []model.SourceError{},
+		Findings: []model.Finding{
+			{Code: "k8s.resize_pending", Severity: model.SeverityWarn, Message: "PVC condition FileSystemResizePending is True"},
+		},
+		Summary: model.ClusterSummaryInfo{Warnings: 1, HasWarnings: true},
+	}
+
+	var buf bytes.Buffer
+	if err := ClusterTable(&buf, rep); err != nil {
+		t.Fatalf("ClusterTable failed: %v", err)
+	}
+	out := buf.String()
+	for _, want := range []string{
+		"storage-explain pvc",
+		"status: warn (1 warning)",
+		"pvc:          prod/data-db-0 (Bound, requested 100Gi, capacity 50Gi, RWO, Filesystem)",
+		"csi:          openshift-storage.rbd.csi.ceph.com (Ceph RBD / OpenShift ODF)",
+		"storageclass: ocs-storagecluster-ceph-rbd (expandable: yes, binding: Immediate, reclaim: Delete)",
+		"prod/db-0 (Running, node=worker-0) -> /var/lib/pgsql (rw)",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("cluster table missing %q:\n%s", want, out)
+		}
+	}
+
+	var jbuf bytes.Buffer
+	if err := ClusterJSON(&jbuf, rep); err != nil {
+		t.Fatalf("ClusterJSON failed: %v", err)
+	}
+	var rt model.ClusterReport
+	if err := json.Unmarshal(jbuf.Bytes(), &rt); err != nil {
+		t.Fatalf("invalid cluster JSON: %v", err)
+	}
+	if rt.Target != "prod/data-db-0" || !rt.Summary.HasWarnings {
+		t.Fatalf("unexpected cluster JSON round-trip: %+v", rt)
+	}
+}

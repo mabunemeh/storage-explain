@@ -1,0 +1,56 @@
+{
+  "schema_version": "0.4",
+  "kind": "pv",
+  "target": "pvc-legacy-cinder-01",
+  "source": "fixture",
+  "pv": {
+    "name": "pvc-legacy-cinder-01",
+    "phase": "Released",
+    "capacity": "100Gi",
+    "capacity_bytes": 107374182400,
+    "access_modes": [
+      "ReadWriteOnce"
+    ],
+    "volume_mode": "Filesystem",
+    "reclaim_policy": "Retain",
+    "storage_class_name": "cinder-retain",
+    "claim_namespace": "legacy",
+    "claim_name": "old-app-data",
+    "backend_kind": "csi",
+    "csi": {
+      "driver": "cinder.csi.openstack.org",
+      "driver_hint": "OpenStack Cinder CSI",
+      "volume_handle": "11223344-5566-4777-8888-99aabbccddee",
+      "fs_type": "ext4"
+    }
+  },
+  "storage_class": {
+    "name": "cinder-retain",
+    "provisioner": "cinder.csi.openstack.org",
+    "driver_hint": "OpenStack Cinder CSI",
+    "reclaim_policy": "Retain",
+    "volume_binding_mode": "WaitForFirstConsumer",
+    "allow_volume_expansion": true
+  },
+  "attachments": [],
+  "pods": [],
+  "source_errors": [
+    {
+      "resource": "pvc/legacy/old-app-data",
+      "error": "resource not found: checked testdata/cluster/pv_released_orphan/k8s/pvcs/legacy/old-app-data.json, testdata/cluster/pv_released_orphan/k8s/pvc.json"
+    }
+  ],
+  "findings": [
+    {
+      "code": "k8s.pv_unhealthy_phase",
+      "severity": "warn",
+      "message": "PV pvc-legacy-cinder-01 is in phase Released (data retained; clear claimRef or recreate PV before rebinding)"
+    }
+  ],
+  "summary": {
+    "warnings": 1,
+    "infos": 0,
+    "source_errors": 1,
+    "has_warnings": true
+  }
+}

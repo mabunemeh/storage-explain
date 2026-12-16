@@ -1,0 +1,7 @@
+{
+  "metadata": {"name": "cinder-retain"},
+  "provisioner": "cinder.csi.openstack.org",
+  "reclaimPolicy": "Retain",
+  "volumeBindingMode": "WaitForFirstConsumer",
+  "allowVolumeExpansion": true
+}

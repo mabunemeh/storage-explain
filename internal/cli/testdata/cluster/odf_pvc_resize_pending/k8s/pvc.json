@@ -1,0 +1,28 @@
+{
+  "metadata": {
+    "name": "data-db-0",
+    "namespace": "prod",
+    "uid": "a1b2c3d4-1111-4222-8333-000000000001"
+  },
+  "spec": {
+    "volumeName": "pvc-8a3f1120-5e1c-4c09-a2d8-112233445566",
+    "storageClassName": "ocs-storagecluster-ceph-rbd",
+    "accessModes": ["ReadWriteOnce"],
+    "volumeMode": "Filesystem",
+    "resources": {
+      "requests": {"storage": "100Gi"}
+    }
+  },
+  "status": {
+    "phase": "Bound",
+    "accessModes": ["ReadWriteOnce"],
+    "capacity": {"storage": "50Gi"},
+    "conditions": [
+      {
+        "type": "FileSystemResizePending",
+        "status": "True",
+        "message": "Waiting for user to (re-)start a pod to finish file system resize of volume on node."
+      }
+    ]
+  }
+}

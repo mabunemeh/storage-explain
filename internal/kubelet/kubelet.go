@@ -47,7 +47,7 @@ func Inspect(root, mountPoint, fsType string, bs model.BlockStack) *model.Kubern
 	}
 
 	if info.CSIDriver != "" {
-		info.DriverHint = describeDriver(info.CSIDriver)
+		info.DriverHint = DescribeDriver(info.CSIDriver)
 	}
 
 	if bs.Status == model.BlockStackOK {
@@ -159,7 +159,8 @@ func joinUnderRoot(root, posixPath string) string {
 	return filepath.Join(root, filepath.FromSlash(trimmed))
 }
 
-func describeDriver(driver string) string {
+// DescribeDriver returns a human-readable hint for well-known CSI drivers.
+func DescribeDriver(driver string) string {
 	switch driver {
 	case "openshift-storage.rbd.csi.ceph.com":
 		return "Ceph RBD / OpenShift ODF"

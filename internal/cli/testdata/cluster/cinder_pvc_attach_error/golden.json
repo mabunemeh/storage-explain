@@ -1,0 +1,122 @@
+{
+  "schema_version": "0.4",
+  "kind": "pvc",
+  "target": "apps/mysql-data",
+  "source": "fixture",
+  "pvc": {
+    "namespace": "apps",
+    "name": "mysql-data",
+    "uid": "c1d2e3f4-2222-4333-8444-000000000001",
+    "phase": "Bound",
+    "volume_name": "pvc-cinder-9f2c8a10",
+    "storage_class_name": "standard-cinder",
+    "volume_mode": "Filesystem",
+    "access_modes": [
+      "ReadWriteOnce"
+    ],
+    "requested": "20Gi",
+    "requested_bytes": 21474836480,
+    "capacity": "20Gi",
+    "capacity_bytes": 21474836480
+  },
+  "pv": {
+    "name": "pvc-cinder-9f2c8a10",
+    "phase": "Bound",
+    "capacity": "20Gi",
+    "capacity_bytes": 21474836480,
+    "access_modes": [
+      "ReadWriteOnce"
+    ],
+    "volume_mode": "Filesystem",
+    "reclaim_policy": "Delete",
+    "storage_class_name": "standard-cinder",
+    "claim_namespace": "apps",
+    "claim_name": "mysql-data",
+    "backend_kind": "csi",
+    "csi": {
+      "driver": "cinder.csi.openstack.org",
+      "driver_hint": "OpenStack Cinder CSI",
+      "volume_handle": "9f2c8a10-4b3e-41d2-8a01-1234567890ab",
+      "fs_type": "ext4"
+    }
+  },
+  "storage_class": {
+    "name": "standard-cinder",
+    "provisioner": "cinder.csi.openstack.org",
+    "driver_hint": "OpenStack Cinder CSI",
+    "reclaim_policy": "Delete",
+    "volume_binding_mode": "WaitForFirstConsumer",
+    "allow_volume_expansion": false
+  },
+  "attachments": [
+    {
+      "name": "csi-cinder-attach-01",
+      "attacher": "cinder.csi.openstack.org",
+      "node_name": "ocp-worker-ostack-01",
+      "attached": true
+    },
+    {
+      "name": "csi-cinder-attach-02",
+      "attacher": "cinder.csi.openstack.org",
+      "node_name": "ocp-worker-ostack-02",
+      "attached": false,
+      "attach_error": "volume is already attached to node ocp-worker-ostack-01"
+    }
+  ],
+  "pods": [
+    {
+      "namespace": "apps",
+      "name": "mysql-0",
+      "phase": "Running",
+      "node_name": "ocp-worker-ostack-01",
+      "mount_paths": [
+        "/var/lib/mysql"
+      ],
+      "fs_group": 999
+    },
+    {
+      "namespace": "apps",
+      "name": "mysql-backup",
+      "phase": "ContainerCreating",
+      "node_name": "ocp-worker-ostack-02",
+      "mount_paths": [
+        "/backup-src"
+      ],
+      "read_only": true
+    }
+  ],
+  "source_errors": [],
+  "findings": [
+    {
+      "code": "k8s.attachment_error",
+      "severity": "warn",
+      "message": "VolumeAttachment csi-cinder-attach-02 on node ocp-worker-ostack-02: attached=false; attachError=volume is already attached to node ocp-worker-ostack-01"
+    },
+    {
+      "code": "k8s.multi_attach_rwo",
+      "severity": "warn",
+      "message": "ReadWriteOnce volume is referenced by active pods on multiple nodes (ocp-worker-ostack-01, ocp-worker-ostack-02)"
+    },
+    {
+      "code": "k8s.expansion_disabled",
+      "severity": "info",
+      "message": "StorageClass \"standard-cinder\" has allowVolumeExpansion=false (in-place PVC growth is disabled)"
+    },
+    {
+      "code": "k8s.reclaim_delete",
+      "severity": "info",
+      "message": "effective reclaimPolicy is Delete (deleting the PVC will delete the backing volume)"
+    },
+    {
+      "code": "k8s.openshift_fsgroup_relabel",
+      "severity": "info",
+      "message": "pod apps/mysql-0 sets fsGroup=999 without fsGroupChangePolicy=OnRootMismatch (recursive chown/SELinux relabeling may slow startup on large volumes)"
+    }
+  ],
+  "summary": {
+    "warnings": 2,
+    "infos": 3,
+    "source_errors": 0,
+    "has_warnings": true
+  }
+}

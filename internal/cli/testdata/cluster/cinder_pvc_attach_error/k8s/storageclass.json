@@ -1,0 +1,7 @@
+{
+  "metadata": {"name": "standard-cinder"},
+  "provisioner": "cinder.csi.openstack.org",
+  "reclaimPolicy": "Delete",
+  "volumeBindingMode": "WaitForFirstConsumer",
+  "allowVolumeExpansion": false
+}

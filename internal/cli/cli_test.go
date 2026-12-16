@@ -92,6 +92,116 @@ func TestHostsFixtures(t *testing.T) {
 	}
 }
 
+func TestClusterFixtures(t *testing.T) {
+	clusterDir := filepath.Join("testdata", "cluster")
+	entries, err := os.ReadDir(clusterDir)
+	if err != nil {
+		t.Fatalf("read cluster dir: %v", err)
+	}
+	if len(entries) == 0 {
+		t.Fatalf("no cluster fixtures found in %s", clusterDir)
+	}
+
+	for _, e := range entries {
+		if !e.IsDir() {
+			continue
+		}
+		name := e.Name()
+		t.Run(name, func(t *testing.T) {
+			caseDir := filepath.Join(clusterDir, name)
+			argsBytes, err := os.ReadFile(filepath.Join(caseDir, "args.txt"))
+			if err != nil {
+				t.Fatalf("read args.txt: %v", err)
+			}
+			baseArgs := strings.Fields(strings.TrimSpace(string(argsBytes)))
+
+			jsonArgs := append(append([]string{}, baseArgs...), "--root", caseDir, "--json")
+			var stdout, stderr bytes.Buffer
+			code := Run(jsonArgs, &stdout, &stderr, "test")
+			if stderr.Len() > 0 {
+				t.Fatalf("unexpected stderr: %s", stderr.String())
+			}
+
+			goldenJSONPath := filepath.Join(caseDir, "golden.json")
+			goldenExitPath := filepath.Join(caseDir, "golden.exit")
+
+			if *updateGolden {
+				if err := os.WriteFile(goldenJSONPath, stdout.Bytes(), 0o644); err != nil {
+					t.Fatalf("write golden.json: %v", err)
+				}
+				if err := os.WriteFile(goldenExitPath, []byte(strconv.Itoa(code)+"\n"), 0o644); err != nil {
+					t.Fatalf("write golden.exit: %v", err)
+				}
+				return
+			}
+
+			wantExitBytes, err := os.ReadFile(goldenExitPath)
+			if err != nil {
+				t.Fatalf("read golden.exit: %v (run with -update to generate)", err)
+			}
+			wantCode, err := strconv.Atoi(strings.TrimSpace(string(wantExitBytes)))
+			if err != nil {
+				t.Fatalf("parse golden.exit: %v", err)
+			}
+			if code != wantCode {
+				t.Errorf("exit code = %d, want %d", code, wantCode)
+			}
+
+			wantJSON, err := os.ReadFile(goldenJSONPath)
+			if err != nil {
+				t.Fatalf("read golden.json: %v (run with -update to generate)", err)
+			}
+			if stdout.String() != string(wantJSON) {
+				t.Errorf("JSON mismatch:\ngot:\n%s\nwant:\n%s", stdout.String(), string(wantJSON))
+			}
+
+			// Verify table rendering succeeds with the same exit code.
+			tableArgs := append(append([]string{}, baseArgs...), "--root", caseDir)
+			var tableOut, tableErr bytes.Buffer
+			tableCode := Run(tableArgs, &tableOut, &tableErr, "test")
+			if tableCode != wantCode {
+				t.Errorf("table exit code = %d, want %d", tableCode, wantCode)
+			}
+			if !strings.Contains(tableOut.String(), "storage-explain ") {
+				t.Errorf("expected cluster header in output:\n%s", tableOut.String())
+			}
+		})
+	}
+}
+
+func TestClusterCLIUsageAndExitCodes(t *testing.T) {
+	t.Run("pvc missing arg", func(t *testing.T) {
+		var out, errBuf bytes.Buffer
+		if code := Run([]string{"pvc"}, &out, &errBuf, "0.4.0"); code != ExitUsage {
+			t.Fatalf("got %d, want %d", code, ExitUsage)
+		}
+	})
+
+	t.Run("pv missing arg", func(t *testing.T) {
+		var out, errBuf bytes.Buffer
+		if code := Run([]string{"pv"}, &out, &errBuf, "0.4.0"); code != ExitUsage {
+			t.Fatalf("got %d, want %d", code, ExitUsage)
+		}
+	})
+
+	t.Run("unsupported kube-client", func(t *testing.T) {
+		var out, errBuf bytes.Buffer
+		if code := Run([]string{"pvc", "data", "--kube-client", "helm"}, &out, &errBuf, "0.4.0"); code != ExitUsage {
+			t.Fatalf("got %d, want %d", code, ExitUsage)
+		}
+	})
+
+	t.Run("missing pvc under root returns ExitNothingReportable", func(t *testing.T) {
+		var out, errBuf bytes.Buffer
+		if code := Run([]string{"pvc", "-n", "prod", "missing", "--root", t.TempDir()}, &out, &errBuf, "0.4.0"); code != ExitNothingReportable {
+			t.Fatalf("got %d, want %d", code, ExitNothingReportable)
+		}
+		if out.Len() != 0 {
+			t.Fatalf("expected empty stdout, got %q", out.String())
+		}
+	})
+}
+
 func TestCLIUsageAndExitCodes(t *testing.T) {
 	t.Run("no args", func(t *testing.T) {
 		var out, errBuf bytes.Buffer

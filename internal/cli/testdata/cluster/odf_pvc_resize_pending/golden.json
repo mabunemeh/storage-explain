@@ -1,0 +1,101 @@
+{
+  "schema_version": "0.4",
+  "kind": "pvc",
+  "target": "prod/data-db-0",
+  "source": "fixture",
+  "pvc": {
+    "namespace": "prod",
+    "name": "data-db-0",
+    "uid": "a1b2c3d4-1111-4222-8333-000000000001",
+    "phase": "Bound",
+    "volume_name": "pvc-8a3f1120-5e1c-4c09-a2d8-112233445566",
+    "storage_class_name": "ocs-storagecluster-ceph-rbd",
+    "volume_mode": "Filesystem",
+    "access_modes": [
+      "ReadWriteOnce"
+    ],
+    "requested": "100Gi",
+    "requested_bytes": 107374182400,
+    "capacity": "50Gi",
+    "capacity_bytes": 53687091200,
+    "conditions": [
+      {
+        "type": "FileSystemResizePending",
+        "status": "True",
+        "message": "Waiting for user to (re-)start a pod to finish file system resize of volume on node."
+      }
+    ]
+  },
+  "pv": {
+    "name": "pvc-8a3f1120-5e1c-4c09-a2d8-112233445566",
+    "uid": "b2c3d4e5-1111-4222-8333-000000000002",
+    "phase": "Bound",
+    "capacity": "50Gi",
+    "capacity_bytes": 53687091200,
+    "access_modes": [
+      "ReadWriteOnce"
+    ],
+    "volume_mode": "Filesystem",
+    "reclaim_policy": "Delete",
+    "storage_class_name": "ocs-storagecluster-ceph-rbd",
+    "claim_namespace": "prod",
+    "claim_name": "data-db-0",
+    "backend_kind": "csi",
+    "csi": {
+      "driver": "openshift-storage.rbd.csi.ceph.com",
+      "driver_hint": "Ceph RBD / OpenShift ODF",
+      "volume_handle": "0001-0011-openshift-storage-0000000000000001-8a3f1120-5e1c-4c09-a2d8-112233445566",
+      "fs_type": "xfs"
+    }
+  },
+  "storage_class": {
+    "name": "ocs-storagecluster-ceph-rbd",
+    "provisioner": "openshift-storage.rbd.csi.ceph.com",
+    "driver_hint": "Ceph RBD / OpenShift ODF",
+    "reclaim_policy": "Delete",
+    "volume_binding_mode": "Immediate",
+    "allow_volume_expansion": true
+  },
+  "attachments": [
+    {
+      "name": "csi-9e4f1a2b3c4d5e6f",
+      "attacher": "openshift-storage.rbd.csi.ceph.com",
+      "node_name": "worker-0.ocp.internal",
+      "attached": true
+    }
+  ],
+  "pods": [
+    {
+      "namespace": "prod",
+      "name": "db-0",
+      "uid": "4f2c9a1e-8b10-4a91-b3d2-0a1234567890",
+      "phase": "Running",
+      "node_name": "worker-0.ocp.internal",
+      "mount_paths": [
+        "/var/lib/postgresql/data"
+      ],
+      "fs_group": 1000680000,
+      "fs_group_change_policy": "OnRootMismatch",
+      "selinux_level": "s0:c26,c15"
+    }
+  ],
+  "source_errors": [],
+  "findings": [
+    {
+      "code": "k8s.resize_pending",
+      "severity": "warn",
+      "message": "PVC condition FileSystemResizePending is True: Waiting for user to (re-)start a pod to finish file system resize of volume on node."
+    },
+    {
+      "code": "k8s.reclaim_delete",
+      "severity": "info",
+      "message": "effective reclaimPolicy is Delete (deleting the PVC will delete the backing volume)"
+    }
+  ],
+  "summary": {
+    "warnings": 1,
+    "infos": 1,
+    "source_errors": 0,
+    "has_warnings": true
+  }
+}

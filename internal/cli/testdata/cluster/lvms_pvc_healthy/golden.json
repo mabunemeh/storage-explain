@@ -1,0 +1,72 @@
+{
+  "schema_version": "0.4",
+  "kind": "pvc",
+  "target": "infra/loki-wal",
+  "source": "fixture",
+  "pvc": {
+    "namespace": "infra",
+    "name": "loki-wal",
+    "phase": "Bound",
+    "volume_name": "pvc-lvms-6b2e91f0",
+    "storage_class_name": "lvms-vg1",
+    "volume_mode": "Filesystem",
+    "access_modes": [
+      "ReadWriteOnce"
+    ],
+    "requested": "10Gi",
+    "requested_bytes": 10737418240,
+    "capacity": "10Gi",
+    "capacity_bytes": 10737418240
+  },
+  "pv": {
+    "name": "pvc-lvms-6b2e91f0",
+    "phase": "Bound",
+    "capacity": "10Gi",
+    "capacity_bytes": 10737418240,
+    "access_modes": [
+      "ReadWriteOnce"
+    ],
+    "volume_mode": "Filesystem",
+    "reclaim_policy": "Retain",
+    "storage_class_name": "lvms-vg1",
+    "claim_namespace": "infra",
+    "claim_name": "loki-wal",
+    "backend_kind": "csi",
+    "csi": {
+      "driver": "topolvm.io",
+      "driver_hint": "OpenShift LVMS / TopoLVM",
+      "volume_handle": "6b2e91f0-7c12-4c91-9e11-deadbeef0001",
+      "fs_type": "xfs"
+    }
+  },
+  "storage_class": {
+    "name": "lvms-vg1",
+    "provisioner": "topolvm.io",
+    "driver_hint": "OpenShift LVMS / TopoLVM",
+    "reclaim_policy": "Retain",
+    "volume_binding_mode": "WaitForFirstConsumer",
+    "allow_volume_expansion": true
+  },
+  "attachments": [],
+  "pods": [
+    {
+      "namespace": "infra",
+      "name": "loki-0",
+      "phase": "Running",
+      "node_name": "sno-01.ocp.internal",
+      "mount_paths": [
+        "/var/loki/wal"
+      ],
+      "fs_group": 10001,
+      "fs_group_change_policy": "OnRootMismatch"
+    }
+  ],
+  "source_errors": [],
+  "findings": [],
+  "summary": {
+    "warnings": 0,
+    "infos": 0,
+    "source_errors": 0,
+    "has_warnings": false
+  }
+}

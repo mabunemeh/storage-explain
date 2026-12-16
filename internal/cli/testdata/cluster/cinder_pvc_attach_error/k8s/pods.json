@@ -1,0 +1,31 @@
+{
+  "items": [
+    {
+      "metadata": {"name": "mysql-0", "namespace": "apps"},
+      "spec": {
+        "nodeName": "ocp-worker-ostack-01",
+        "securityContext": {"fsGroup": 999},
+        "volumes": [
+          {"name": "data", "persistentVolumeClaim": {"claimName": "mysql-data"}}
+        ],
+        "containers": [
+          {"name": "mysql", "volumeMounts": [{"name": "data", "mountPath": "/var/lib/mysql"}]}
+        ]
+      },
+      "status": {"phase": "Running"}
+    },
+    {
+      "metadata": {"name": "mysql-backup", "namespace": "apps"},
+      "spec": {
+        "nodeName": "ocp-worker-ostack-02",
+        "volumes": [
+          {"name": "data", "persistentVolumeClaim": {"claimName": "mysql-data"}}
+        ],
+        "containers": [
+          {"name": "backup", "volumeMounts": [{"name": "data", "mountPath": "/backup-src", "readOnly": true}]}
+        ]
+      },
+      "status": {"phase": "ContainerCreating"}
+    }
+  ]
+}

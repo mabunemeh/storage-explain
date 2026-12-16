@@ -1,0 +1,7 @@
+{
+  "metadata": {"name": "lvms-vg1"},
+  "provisioner": "topolvm.io",
+  "reclaimPolicy": "Retain",
+  "volumeBindingMode": "WaitForFirstConsumer",
+  "allowVolumeExpansion": true
+}
