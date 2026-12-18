@@ -206,6 +206,54 @@ func TestRunKubeletEmptyDirMemoryFinding(t *testing.T) {
 	}
 }
 
+func TestRunDeletedFDsAndFstabDriftFindings(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "proc/self/mountinfo"),
+		"64 29 253:16 / /srv/pg ro,relatime - ext4 /dev/vdb ro,errors=remount-ro\n")
+	writeFile(t, filepath.Join(root, "statfs.json"), `{
+  "/srv/pg": {
+    "block_size": 4096,
+    "blocks": 2621440,
+    "bfree": 1310720,
+    "bavail": 1179648,
+    "files": 655360,
+    "ffree": 600000
+  }
+}`)
+	writeFile(t, filepath.Join(root, "etc/fstab"), "/dev/vdb /srv/pg ext4 defaults,noexec,errors=remount-ro 0 2\n")
+	writeFile(t, filepath.Join(root, "deleted_fds.json"), `{
+  "unreadable_pids": 2,
+  "files": [
+    {"pid": 4200, "comm": "postgres", "path": "/srv/pg/wal/0001 (deleted)", "size_bytes": 536870912, "major": 253, "minor": 16, "mnt_id": 64, "ino": 101}
+  ]
+}`)
+
+	rep, err := Run(Options{Target: "/srv/pg/data", Root: root, WarnPercent: 85})
+	if err != nil {
+		t.Fatalf("Run failed: %v", err)
+	}
+	if rep.DeletedFDs == nil || rep.DeletedFDs.TotalBytes != 536870912 {
+		t.Fatalf("unexpected DeletedFDs: %+v", rep.DeletedFDs)
+	}
+	if rep.Fstab == nil || rep.Fstab.Status != "matched" || len(rep.Fstab.Drift) != 2 {
+		t.Fatalf("unexpected Fstab: %+v", rep.Fstab)
+	}
+
+	codes := map[string]model.Severity{}
+	for _, f := range rep.Findings {
+		codes[f.Code] = f.Severity
+	}
+	if codes["deleted_fds.space_held"] != model.SeverityWarn {
+		t.Errorf("expected deleted_fds.space_held warn, got %+v", rep.Findings)
+	}
+	if codes["fstab.rw_to_ro_drift"] != model.SeverityWarn {
+		t.Errorf("expected fstab.rw_to_ro_drift warn, got %+v", rep.Findings)
+	}
+	if codes["fstab.option_drift"] != model.SeverityInfo {
+		t.Errorf("expected fstab.option_drift info, got %+v", rep.Findings)
+	}
+}
+
 func TestRunNothingReportable(t *testing.T) {
 	root := t.TempDir()
 	_, err := Run(Options{Target: "/anything", Root: root, WarnPercent: 85})

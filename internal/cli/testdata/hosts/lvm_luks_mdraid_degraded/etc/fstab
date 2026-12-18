@@ -1,0 +1,2 @@
+/dev/nvme0n1p2 / ext4 defaults 0 1
+/dev/mapper/vg--data-pg--vol /var/lib/pgsql xfs defaults 0 2

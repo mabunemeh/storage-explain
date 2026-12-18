@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.3",
+  "schema_version": "0.5",
   "target": "/run/app/socket",
   "warn_percent": 85,
   "mount": {
@@ -27,6 +27,16 @@
   "block_stack": {
     "status": "not_applicable",
     "reason": "filesystem is not backed by a block device (major 0)"
+  },
+  "deleted_fds": {
+    "status": "ok",
+    "total_files": 0,
+    "total_bytes": 0,
+    "unreadable_pids": 0
+  },
+  "fstab": {
+    "status": "not_applicable",
+    "reason": "runtime tmpfs mount is not managed via /etc/fstab"
   },
   "ceilings": [
     {

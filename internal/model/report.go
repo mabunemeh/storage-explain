@@ -1,7 +1,7 @@
 package model
 
 // SchemaVersion identifies the JSON output contract for storage-explain.
-const SchemaVersion = "0.3"
+const SchemaVersion = "0.5"
 
 // Status describes the evaluation state of a single ceiling reading.
 type Status string
@@ -40,6 +40,8 @@ type Report struct {
 	Mount         MountInfo       `json:"mount"`
 	Kubernetes    *KubernetesInfo `json:"kubernetes,omitempty"`
 	BlockStack    *BlockStack     `json:"block_stack,omitempty"`
+	DeletedFDs    *DeletedFDsInfo `json:"deleted_fds,omitempty"`
+	Fstab         *FstabInfo      `json:"fstab,omitempty"`
 	Ceilings      []Ceiling       `json:"ceilings"`
 	Findings      []Finding       `json:"findings"`
 	Summary       Summary         `json:"summary"`
@@ -134,6 +136,38 @@ type RBDInfo struct {
 	Pool        string `json:"pool,omitempty"`
 	Image       string `json:"image,omitempty"`
 	ClusterFSID string `json:"cluster_fsid,omitempty"`
+}
+
+// DeletedFDsInfo summarizes open-but-deleted files still holding disk space
+// on the target mount, grouped by process.
+type DeletedFDsInfo struct {
+	Status         string             `json:"status"` // "ok" or "source_error"
+	Reason         string             `json:"reason,omitempty"`
+	TotalFiles     int                `json:"total_files"`
+	TotalBytes     uint64             `json:"total_bytes"`
+	UnreadablePIDs int                `json:"unreadable_pids"`
+	Processes      []DeletedFDProcess `json:"processes,omitempty"`
+}
+
+// DeletedFDProcess summarizes deleted open files held by a single process.
+type DeletedFDProcess struct {
+	PID       int    `json:"pid"`
+	Comm      string `json:"comm"`
+	FileCount int    `json:"file_count"`
+	Bytes     uint64 `json:"bytes"`
+	Sample    string `json:"sample,omitempty"`
+}
+
+// FstabInfo summarizes comparison of a live mount against /etc/fstab.
+type FstabInfo struct {
+	Status       string   `json:"status"` // "matched", "absent", "not_applicable", "source_error"
+	Reason       string   `json:"reason,omitempty"`
+	Source       string   `json:"source,omitempty"`
+	FSType       string   `json:"fs_type,omitempty"`
+	Options      []string `json:"options,omitempty"`
+	ConfiguredRO bool     `json:"configured_ro,omitempty"`
+	LiveRO       bool     `json:"live_ro,omitempty"`
+	Drift        []string `json:"drift,omitempty"`
 }
 
 // Ceiling represents one measurable capacity limit on the storage path

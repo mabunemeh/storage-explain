@@ -1,0 +1,89 @@
+{
+  "schema_version": "0.5",
+  "target": "/mnt/scratch/work",
+  "warn_percent": 85,
+  "mount": {
+    "mount_id": 92,
+    "parent_id": 29,
+    "major": 253,
+    "minor": 32,
+    "root": "/",
+    "mount_point": "/mnt/scratch",
+    "fs_type": "ext4",
+    "source": "/dev/vdc",
+    "mount_options": [
+      "rw",
+      "relatime"
+    ],
+    "super_options": [
+      "rw"
+    ],
+    "read_only": false
+  },
+  "block_stack": {
+    "status": "ok",
+    "root_device": "vdc",
+    "devices": [
+      {
+        "name": "vdc",
+        "major": 253,
+        "minor": 32,
+        "kind": "virtio",
+        "size_bytes": 10737418240,
+        "read_only": false,
+        "rotational": false,
+        "serial": "c0ffee11-2233-4455-8"
+      }
+    ]
+  },
+  "deleted_fds": {
+    "status": "ok",
+    "total_files": 0,
+    "total_bytes": 0,
+    "unreadable_pids": 0
+  },
+  "fstab": {
+    "status": "absent",
+    "reason": "mount point /mnt/scratch is not listed in /etc/fstab"
+  },
+  "ceilings": [
+    {
+      "key": "blocks",
+      "name": "blocks",
+      "source": "statfs",
+      "limit": 10737418240,
+      "usage": 2147483648,
+      "headroom": 8053063680,
+      "reserved": 536870912,
+      "used_percent": 21.05,
+      "unit": "bytes",
+      "status": "ok",
+      "notes": "512.0 MiB reserved for root (non-root ceiling)"
+    },
+    {
+      "key": "inodes",
+      "name": "inodes",
+      "source": "statfs",
+      "limit": 655360,
+      "usage": 5360,
+      "headroom": 650000,
+      "used_percent": 0.82,
+      "unit": "inodes",
+      "status": "ok"
+    }
+  ],
+  "findings": [
+    {
+      "code": "fstab.missing_entry",
+      "severity": "info",
+      "message": "mount point /mnt/scratch is not listed in /etc/fstab (will not auto-mount after reboot)"
+    }
+  ],
+  "summary": {
+    "nearest": "blocks",
+    "total": 2,
+    "warned": 0,
+    "not_measured": 0,
+    "has_warnings": false
+  }
+}

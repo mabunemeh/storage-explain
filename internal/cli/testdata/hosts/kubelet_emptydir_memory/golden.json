@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.3",
+  "schema_version": "0.5",
   "target": "/var/lib/kubelet/pods/77778888-9999-4aaa-8bbb-ccccddddeeee/volumes/kubernetes.io~empty-dir/app-cache/sessions",
   "warn_percent": 85,
   "mount": {
@@ -32,6 +32,16 @@
   "block_stack": {
     "status": "not_applicable",
     "reason": "filesystem is not backed by a block device (major 0)"
+  },
+  "deleted_fds": {
+    "status": "ok",
+    "total_files": 0,
+    "total_bytes": 0,
+    "unreadable_pids": 0
+  },
+  "fstab": {
+    "status": "not_applicable",
+    "reason": "kubelet-managed mount is not configured via /etc/fstab"
   },
   "ceilings": [
     {

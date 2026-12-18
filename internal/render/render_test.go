@@ -292,3 +292,54 @@ func TestRenderClusterTableAndJSON(t *testing.T) {
 		t.Fatalf("unexpected cluster JSON round-trip: %+v", rt)
 	}
 }
+
+func TestRenderDeletedFDsAndFstab(t *testing.T) {
+	rep := model.Report{
+		SchemaVersion: model.SchemaVersion,
+		Target:        "/srv/pg",
+		WarnPercent:   85,
+		Mount: model.MountInfo{
+			MountPoint: "/srv/pg",
+			FSType:     "ext4",
+			Source:     "/dev/vdb",
+			Major:      253,
+			Minor:      16,
+			ReadOnly:   true,
+		},
+		DeletedFDs: &model.DeletedFDsInfo{
+			Status:         "ok",
+			TotalFiles:     2,
+			TotalBytes:     4 * 1024 * 1024 * 1024,
+			UnreadablePIDs: 3,
+			Processes: []model.DeletedFDProcess{
+				{PID: 18422, Comm: "postgres", FileCount: 2, Bytes: 4 * 1024 * 1024 * 1024, Sample: "/srv/pg/pg_wal/0001"},
+			},
+		},
+		Fstab: &model.FstabInfo{
+			Status:       "matched",
+			Source:       "/dev/vdb",
+			FSType:       "ext4",
+			Options:      []string{"defaults", "errors=remount-ro"},
+			ConfiguredRO: false,
+			LiveRO:       true,
+			Drift:        []string{"configured rw in /etc/fstab, currently mounted ro"},
+		},
+	}
+
+	var buf bytes.Buffer
+	if err := Table(&buf, rep, TableOptions{Wide: true}); err != nil {
+		t.Fatalf("Table failed: %v", err)
+	}
+	out := buf.String()
+	for _, want := range []string{
+		"deleted open files:",
+		"total: 4.0 GiB across 2 files (3 processes unreadable)",
+		"pid 18422 (postgres)  2 files  4.0 GiB  /srv/pg/pg_wal/0001",
+		"fstab:",
+		"drift: configured rw in /etc/fstab, currently mounted ro",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("table output missing %q:\n%s", want, out)
+		}
+	}
+}

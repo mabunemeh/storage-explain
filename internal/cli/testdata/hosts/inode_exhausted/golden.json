@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.3",
+  "schema_version": "0.5",
   "target": "/var/lib/app/cache",
   "warn_percent": 85,
   "mount": {
@@ -36,6 +36,21 @@
         "scheduler": "none",
         "serial": "4d1a002b-7c90-4a11-9"
       }
+    ]
+  },
+  "deleted_fds": {
+    "status": "ok",
+    "total_files": 0,
+    "total_bytes": 0,
+    "unreadable_pids": 0
+  },
+  "fstab": {
+    "status": "matched",
+    "source": "/dev/vdb",
+    "fs_type": "ext4",
+    "options": [
+      "defaults",
+      "errors=remount-ro"
     ]
   },
   "ceilings": [

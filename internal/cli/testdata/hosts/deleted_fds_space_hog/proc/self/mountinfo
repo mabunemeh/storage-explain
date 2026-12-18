@@ -1,0 +1,2 @@
+29 1 259:2 / / rw,relatime shared:1 - xfs /dev/nvme0n1p4 rw,seclabel
+118 29 252:0 / /var/lib/kubelet/pods/4f2c9a1e-8b10-4a91-b3d2-0a1234567890/volumes/kubernetes.io~csi/pvc-8a3f1120-5e1c-4c09-a2d8-112233445566/mount rw,relatime shared:92 - xfs /dev/rbd0 rw,seclabel,nouuid,attr2,inode64

@@ -1,0 +1,27 @@
+{
+  "unreadable_pids": 3,
+  "files": [
+    {
+      "pid": 18422,
+      "comm": "postgres",
+      "fd": "7",
+      "path": "/var/lib/postgresql/data/pg_wal/000000010000000A (deleted)",
+      "size_bytes": 3221225472,
+      "major": 252,
+      "minor": 0,
+      "mnt_id": 118,
+      "ino": 5001
+    },
+    {
+      "pid": 18422,
+      "comm": "postgres",
+      "fd": "9",
+      "path": "/var/lib/postgresql/data/base/pgsql_tmp/tmp.sort (deleted)",
+      "size_bytes": 1073741824,
+      "major": 252,
+      "minor": 0,
+      "mnt_id": 118,
+      "ino": 5002
+    }
+  ]
+}

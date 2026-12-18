@@ -1,0 +1,125 @@
+{
+  "schema_version": "0.5",
+  "target": "/var/lib/kubelet/pods/4f2c9a1e-8b10-4a91-b3d2-0a1234567890/volumes/kubernetes.io~csi/pvc-8a3f1120-5e1c-4c09-a2d8-112233445566/mount/pgdata",
+  "warn_percent": 85,
+  "mount": {
+    "mount_id": 118,
+    "parent_id": 29,
+    "major": 252,
+    "minor": 0,
+    "root": "/",
+    "mount_point": "/var/lib/kubelet/pods/4f2c9a1e-8b10-4a91-b3d2-0a1234567890/volumes/kubernetes.io~csi/pvc-8a3f1120-5e1c-4c09-a2d8-112233445566/mount",
+    "fs_type": "xfs",
+    "source": "/dev/rbd0",
+    "mount_options": [
+      "rw",
+      "relatime"
+    ],
+    "super_options": [
+      "rw",
+      "seclabel",
+      "nouuid",
+      "attr2",
+      "inode64"
+    ],
+    "read_only": false
+  },
+  "kubernetes": {
+    "scope": "pod_volume",
+    "volume_plugin": "csi",
+    "pod_uid": "4f2c9a1e-8b10-4a91-b3d2-0a1234567890",
+    "volume_name": "pvc-8a3f1120-5e1c-4c09-a2d8-112233445566",
+    "pv_name": "pvc-8a3f1120-5e1c-4c09-a2d8-112233445566",
+    "csi_driver": "openshift-storage.rbd.csi.ceph.com",
+    "driver_hint": "Ceph RBD / OpenShift ODF",
+    "volume_handle": "0001-0011-openshift-storage-0000000000000001-8a3f1120-5e1c-4c09-a2d8-112233445566",
+    "driver_mode": "persistent",
+    "node_name": "worker-0.ocp.internal",
+    "vol_data_read": true,
+    "matched_device": "rbd0",
+    "match_reason": "rbd image UUID matches volume_handle"
+  },
+  "block_stack": {
+    "status": "ok",
+    "root_device": "rbd0",
+    "devices": [
+      {
+        "name": "rbd0",
+        "major": 252,
+        "minor": 0,
+        "kind": "rbd",
+        "size_bytes": 53687091200,
+        "read_only": false,
+        "rotational": false,
+        "scheduler": "none",
+        "rbd": {
+          "pool": "ocs-storagecluster-cephblockpool",
+          "image": "csi-vol-8a3f1120-5e1c-4c09-a2d8-112233445566",
+          "cluster_fsid": "d2f1a8b0-1111-2222-3333-444455556666"
+        }
+      }
+    ]
+  },
+  "deleted_fds": {
+    "status": "ok",
+    "total_files": 2,
+    "total_bytes": 4294967296,
+    "unreadable_pids": 3,
+    "processes": [
+      {
+        "pid": 18422,
+        "comm": "postgres",
+        "file_count": 2,
+        "bytes": 4294967296,
+        "sample": "/var/lib/postgresql/data/pg_wal/000000010000000A"
+      }
+    ]
+  },
+  "fstab": {
+    "status": "not_applicable",
+    "reason": "kubelet-managed mount is not configured via /etc/fstab"
+  },
+  "ceilings": [
+    {
+      "key": "blocks",
+      "name": "blocks",
+      "source": "statfs",
+      "limit": 53687091200,
+      "usage": 49073356800,
+      "headroom": 4613734400,
+      "used_percent": 91.41,
+      "unit": "bytes",
+      "status": "warn"
+    },
+    {
+      "key": "inodes",
+      "name": "inodes",
+      "source": "statfs",
+      "limit": 26214400,
+      "usage": 2936013,
+      "headroom": 23278387,
+      "used_percent": 11.2,
+      "unit": "inodes",
+      "status": "ok"
+    }
+  ],
+  "findings": [
+    {
+      "code": "ceiling.warn",
+      "severity": "warn",
+      "message": "blocks usage 91.4% is at or above warn threshold 85%"
+    },
+    {
+      "code": "deleted_fds.space_held",
+      "severity": "warn",
+      "message": "4.0 GiB held by 2 open-but-deleted file(s) across 1 process(es) (top: pid 18422 postgres)"
+    }
+  ],
+  "summary": {
+    "nearest": "blocks",
+    "total": 2,
+    "warned": 1,
+    "not_measured": 0,
+    "has_warnings": true
+  }
+}

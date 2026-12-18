@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.3",
+  "schema_version": "0.5",
   "target": "/var/lib/kubelet/pods/4f2c9a1e-8b10-4a91-b3d2-0a1234567890/volumes/kubernetes.io~csi/pvc-8a3f1120-5e1c-4c09-a2d8-112233445566/mount/pgdata",
   "warn_percent": 85,
   "mount": {
@@ -60,6 +60,16 @@
         }
       }
     ]
+  },
+  "deleted_fds": {
+    "status": "ok",
+    "total_files": 0,
+    "total_bytes": 0,
+    "unreadable_pids": 0
+  },
+  "fstab": {
+    "status": "not_applicable",
+    "reason": "kubelet-managed mount is not configured via /etc/fstab"
   },
   "ceilings": [
     {

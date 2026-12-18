@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.3",
+  "schema_version": "0.5",
   "target": "/var/lib/kubelet/pods/aa11bb22-cc33-4dd4-8ee5-ff6677889900/volumes/kubernetes.io~csi/pvc-lvms-6b2e91f0/mount/wal",
   "warn_percent": 85,
   "mount": {
@@ -80,6 +80,16 @@
         "model": "NVMe SSD 50G"
       }
     ]
+  },
+  "deleted_fds": {
+    "status": "ok",
+    "total_files": 0,
+    "total_bytes": 0,
+    "unreadable_pids": 0
+  },
+  "fstab": {
+    "status": "not_applicable",
+    "reason": "kubelet-managed mount is not configured via /etc/fstab"
   },
   "ceilings": [
     {

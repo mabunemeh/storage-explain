@@ -92,6 +92,14 @@ func Table(w io.Writer, r model.Report, opts TableOptions) error {
 		renderBlockStack(&b, *r.BlockStack)
 	}
 
+	if r.DeletedFDs != nil {
+		renderDeletedFDs(&b, *r.DeletedFDs)
+	}
+
+	if r.Fstab != nil {
+		renderFstab(&b, *r.Fstab)
+	}
+
 	if len(r.Findings) > 0 {
 		b.WriteString("\nfindings:\n")
 		for _, f := range r.Findings {
@@ -101,6 +109,62 @@ func Table(w io.Writer, r model.Report, opts TableOptions) error {
 
 	_, err := io.WriteString(w, b.String())
 	return err
+}
+
+func renderDeletedFDs(b *strings.Builder, d model.DeletedFDsInfo) {
+	if d.Status == "source_error" {
+		b.WriteString("\ndeleted open files:\n")
+		fmt.Fprintf(b, "  [source_error] %s\n", d.Reason)
+		return
+	}
+	if d.TotalFiles == 0 && d.UnreadablePIDs == 0 {
+		return
+	}
+	b.WriteString("\ndeleted open files:\n")
+	if d.TotalFiles == 0 {
+		fmt.Fprintf(b, "  none observed (%s unreadable; run as root for full scan)\n",
+			plural(d.UnreadablePIDs, "process", "processes"))
+		return
+	}
+	line := fmt.Sprintf("  total: %s across %s", FormatBytes(d.TotalBytes), plural(d.TotalFiles, "file", "files"))
+	if d.UnreadablePIDs > 0 {
+		line += fmt.Sprintf(" (%s unreadable)", plural(d.UnreadablePIDs, "process", "processes"))
+	}
+	b.WriteString(line)
+	b.WriteByte('\n')
+	for _, p := range d.Processes {
+		pLine := fmt.Sprintf("  pid %d (%s)  %s  %s",
+			p.PID, p.Comm, plural(p.FileCount, "file", "files"), FormatBytes(p.Bytes))
+		if p.Sample != "" {
+			pLine += "  " + p.Sample
+		}
+		b.WriteString(pLine)
+		b.WriteByte('\n')
+	}
+}
+
+func renderFstab(b *strings.Builder, f model.FstabInfo) {
+	switch f.Status {
+	case "", "not_applicable":
+		return
+	case "source_error":
+		b.WriteString("\nfstab:\n")
+		fmt.Fprintf(b, "  [source_error] %s\n", f.Reason)
+	case "absent":
+		b.WriteString("\nfstab:\n")
+		fmt.Fprintf(b, "  absent (%s)\n", f.Reason)
+	case "matched":
+		b.WriteString("\nfstab:\n")
+		opts := strings.Join(f.Options, ",")
+		if len(f.Drift) == 0 {
+			fmt.Fprintf(b, "  matched (%s, %s, %s, no drift)\n", f.Source, f.FSType, opts)
+		} else {
+			fmt.Fprintf(b, "  entry: %s (%s, %s)\n", f.Source, f.FSType, opts)
+			for _, d := range f.Drift {
+				fmt.Fprintf(b, "  drift: %s\n", d)
+			}
+		}
+	}
 }
 
 func renderKubernetes(b *strings.Builder, k model.KubernetesInfo) {

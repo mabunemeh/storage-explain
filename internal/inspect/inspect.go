@@ -10,6 +10,8 @@ import (
 	"sort"
 
 	"github.com/mabunemeh/storage-explain/internal/blockstack"
+	"github.com/mabunemeh/storage-explain/internal/deletedfds"
+	"github.com/mabunemeh/storage-explain/internal/fstab"
 	"github.com/mabunemeh/storage-explain/internal/kubelet"
 	"github.com/mabunemeh/storage-explain/internal/model"
 	"github.com/mabunemeh/storage-explain/internal/mountinfo"
@@ -64,6 +66,13 @@ func Run(opts Options) (model.Report, error) {
 
 	bs := blockstack.Resolve(opts.Root, m.Major, m.Minor, m.Source)
 	k8s := kubelet.Inspect(opts.Root, m.MountPoint, m.FSType, bs)
+	dfds := deletedfds.Scan(opts.Root, deletedfds.Target{
+		MountPoint: m.MountPoint,
+		MountID:    m.MountID,
+		Major:      m.Major,
+		Minor:      m.Minor,
+	})
+	fsInfo := fstab.Inspect(opts.Root, m, k8s != nil)
 
 	reader := statfs.NewReader(opts.Root)
 	st, statErr := reader.Read(m.MountPoint)
@@ -117,6 +126,15 @@ func Run(opts Options) (model.Report, error) {
 
 	findings = append(findings, evaluateBlockStackFindings(bs, m)...)
 	findings = append(findings, evaluateKubernetesFindings(k8s)...)
+	findings = append(findings, evaluateDeletedFDsFindings(dfds, ceilings)...)
+	findings = append(findings, evaluateFstabFindings(fsInfo, m)...)
+
+	sort.SliceStable(findings, func(i, j int) bool {
+		if findings[i].Severity == findings[j].Severity {
+			return false
+		}
+		return findings[i].Severity == model.SeverityWarn
+	})
 
 	summary := summarize(ceilings, findings)
 
@@ -131,10 +149,93 @@ func Run(opts Options) (model.Report, error) {
 		Mount:         mountModel,
 		Kubernetes:    k8s,
 		BlockStack:    &bs,
+		DeletedFDs:    &dfds,
+		Fstab:         &fsInfo,
 		Ceilings:      ceilings,
 		Findings:      findings,
 		Summary:       summary,
 	}, nil
+}
+
+const deletedFDsWarnMinBytes = 100 * 1024 * 1024 // 100 MiB
+
+func evaluateDeletedFDsFindings(dfds model.DeletedFDsInfo, ceilings []model.Ceiling) []model.Finding {
+	if dfds.Status != "ok" || dfds.TotalBytes == 0 {
+		return nil
+	}
+
+	sev := model.SeverityInfo
+	if dfds.TotalBytes >= deletedFDsWarnMinBytes {
+		sev = model.SeverityWarn
+	}
+	for _, c := range ceilings {
+		if c.Key == "blocks" {
+			if c.Status == model.StatusWarn {
+				sev = model.SeverityWarn
+			}
+			if c.Limit != nil && *c.Limit > 0 && dfds.TotalBytes*20 >= *c.Limit {
+				sev = model.SeverityWarn
+			}
+		}
+	}
+
+	msg := fmt.Sprintf("%s held by %d open-but-deleted file(s) across %d process(es)",
+		formatBytesBrief(dfds.TotalBytes), dfds.TotalFiles, len(dfds.Processes))
+	if len(dfds.Processes) > 0 {
+		top := dfds.Processes[0]
+		msg += fmt.Sprintf(" (top: pid %d %s)", top.PID, top.Comm)
+	}
+
+	return []model.Finding{
+		{
+			Code:     "deleted_fds.space_held",
+			Severity: sev,
+			Message:  msg,
+		},
+	}
+}
+
+func evaluateFstabFindings(fsInfo model.FstabInfo, m mountinfo.Entry) []model.Finding {
+	var out []model.Finding
+	switch fsInfo.Status {
+	case "absent":
+		out = append(out, model.Finding{
+			Code:     "fstab.missing_entry",
+			Severity: model.SeverityInfo,
+			Message:  fmt.Sprintf("mount point %s is not listed in /etc/fstab (will not auto-mount after reboot)", m.MountPoint),
+		})
+	case "matched":
+		if !fsInfo.ConfiguredRO && fsInfo.LiveRO {
+			out = append(out, model.Finding{
+				Code:     "fstab.rw_to_ro_drift",
+				Severity: model.SeverityWarn,
+				Message:  "configured rw in /etc/fstab, currently mounted ro",
+			})
+		} else if fsInfo.ConfiguredRO && !fsInfo.LiveRO {
+			out = append(out, model.Finding{
+				Code:     "fstab.ro_to_rw_drift",
+				Severity: model.SeverityInfo,
+				Message:  "configured ro in /etc/fstab, currently mounted rw",
+			})
+		}
+		if fsInfo.FSType != "" && fsInfo.FSType != "auto" && fsInfo.FSType != m.FSType {
+			out = append(out, model.Finding{
+				Code:     "fstab.fstype_mismatch",
+				Severity: model.SeverityWarn,
+				Message:  fmt.Sprintf("configured fs_type %s in /etc/fstab, live mount is %s", fsInfo.FSType, m.FSType),
+			})
+		}
+		for _, d := range fsInfo.Drift {
+			if len(d) >= len("fstab options missing") && d[:len("fstab options missing")] == "fstab options missing" {
+				out = append(out, model.Finding{
+					Code:     "fstab.option_drift",
+					Severity: model.SeverityInfo,
+					Message:  d,
+				})
+			}
+		}
+	}
+	return out
 }
 
 func evaluateKubernetesFindings(k8s *model.KubernetesInfo) []model.Finding {

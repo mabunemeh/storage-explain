@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.3",
+  "schema_version": "0.5",
   "target": "/var/lib/pgsql/data",
   "warn_percent": 85,
   "mount": {
@@ -121,6 +121,20 @@
         "scheduler": "mq-deadline",
         "model": "QEMU HARDDISK"
       }
+    ]
+  },
+  "deleted_fds": {
+    "status": "ok",
+    "total_files": 0,
+    "total_bytes": 0,
+    "unreadable_pids": 0
+  },
+  "fstab": {
+    "status": "matched",
+    "source": "/dev/mapper/vg--data-pg--vol",
+    "fs_type": "xfs",
+    "options": [
+      "defaults"
     ]
   },
   "ceilings": [

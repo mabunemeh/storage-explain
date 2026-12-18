@@ -1,0 +1,2 @@
+29 1 259:2 / / rw,relatime shared:1 - ext4 /dev/nvme0n1p2 rw
+92 29 253:32 / /mnt/scratch rw,relatime shared:51 - ext4 /dev/vdc rw
