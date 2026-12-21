@@ -9,10 +9,6 @@ import (
 	"path/filepath"
 	"sort"
 
-	"github.com/mabunemeh/storage-explain/internal/blockstack"
-	"github.com/mabunemeh/storage-explain/internal/deletedfds"
-	"github.com/mabunemeh/storage-explain/internal/fstab"
-	"github.com/mabunemeh/storage-explain/internal/kubelet"
 	"github.com/mabunemeh/storage-explain/internal/model"
 	"github.com/mabunemeh/storage-explain/internal/mountinfo"
 	"github.com/mabunemeh/storage-explain/internal/statfs"
@@ -50,111 +46,8 @@ func Run(opts Options) (model.Report, error) {
 		return model.Report{}, fmt.Errorf("%w: no mount covers %q", ErrNothingReportable, resolvedTarget)
 	}
 
-	mountModel := model.MountInfo{
-		MountID:      m.MountID,
-		ParentID:     m.ParentID,
-		Major:        m.Major,
-		Minor:        m.Minor,
-		Root:         m.Root,
-		MountPoint:   m.MountPoint,
-		FSType:       m.FSType,
-		Source:       m.Source,
-		MountOptions: nonNilSlice(m.MountOptions),
-		SuperOptions: nonNilSlice(m.SuperOptions),
-		ReadOnly:     m.IsReadOnly(),
-	}
-
-	bs := blockstack.Resolve(opts.Root, m.Major, m.Minor, m.Source)
-	k8s := kubelet.Inspect(opts.Root, m.MountPoint, m.FSType, bs)
-	dfds := deletedfds.Scan(opts.Root, deletedfds.Target{
-		MountPoint: m.MountPoint,
-		MountID:    m.MountID,
-		Major:      m.Major,
-		Minor:      m.Minor,
-	})
-	fsInfo := fstab.Inspect(opts.Root, m, k8s != nil)
-
 	reader := statfs.NewReader(opts.Root)
-	st, statErr := reader.Read(m.MountPoint)
-
-	var ceilings []model.Ceiling
-	var findings []model.Finding
-
-	if statErr != nil {
-		ceilings = append(ceilings, model.Ceiling{
-			Key:    "statfs.source_error",
-			Name:   "statfs",
-			Source: "statfs",
-			Unit:   "n/a",
-			Status: model.StatusSourceError,
-			Notes:  statErr.Error(),
-		})
-	} else {
-		ceilings = append(ceilings,
-			buildBlockCeiling(st, opts.WarnPercent),
-			buildInodeCeiling(st, opts.WarnPercent),
-		)
-	}
-
-	sortCeilings(ceilings)
-
-	for _, c := range ceilings {
-		if c.Status == model.StatusWarn && c.UsedPercent != nil {
-			findings = append(findings, model.Finding{
-				Code:     "ceiling.warn",
-				Severity: model.SeverityWarn,
-				Message:  fmt.Sprintf("%s usage %.1f%% is at or above warn threshold %d%%", c.Name, *c.UsedPercent, opts.WarnPercent),
-			})
-		}
-	}
-
-	if m.IsReadOnly() {
-		if m.HasOption("errors=remount-ro") {
-			findings = append(findings, model.Finding{
-				Code:     "mount.readonly_remount",
-				Severity: model.SeverityWarn,
-				Message:  "mount is read-only with errors=remount-ro (possible filesystem error remount)",
-			})
-		} else {
-			findings = append(findings, model.Finding{
-				Code:     "mount.readonly",
-				Severity: model.SeverityInfo,
-				Message:  "mount is read-only (ro)",
-			})
-		}
-	}
-
-	findings = append(findings, evaluateBlockStackFindings(bs, m)...)
-	findings = append(findings, evaluateKubernetesFindings(k8s)...)
-	findings = append(findings, evaluateDeletedFDsFindings(dfds, ceilings)...)
-	findings = append(findings, evaluateFstabFindings(fsInfo, m)...)
-
-	sort.SliceStable(findings, func(i, j int) bool {
-		if findings[i].Severity == findings[j].Severity {
-			return false
-		}
-		return findings[i].Severity == model.SeverityWarn
-	})
-
-	summary := summarize(ceilings, findings)
-
-	if findings == nil {
-		findings = []model.Finding{}
-	}
-
-	return model.Report{
-		SchemaVersion: model.SchemaVersion,
-		Target:        resolvedTarget,
-		WarnPercent:   opts.WarnPercent,
-		Mount:         mountModel,
-		Kubernetes:    k8s,
-		BlockStack:    &bs,
-		DeletedFDs:    &dfds,
-		Fstab:         &fsInfo,
-		Ceilings:      ceilings,
-		Findings:      findings,
-		Summary:       summary,
-	}, nil
+	return inspectMountEntry(opts.Root, resolvedTarget, m, opts.WarnPercent, reader), nil
 }
 
 const deletedFDsWarnMinBytes = 100 * 1024 * 1024 // 100 MiB

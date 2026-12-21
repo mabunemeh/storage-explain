@@ -1,0 +1,26 @@
+{
+  "/": {
+    "block_size": 4096,
+    "blocks": 13107200,
+    "bfree": 10485760,
+    "bavail": 9830400,
+    "files": 3276800,
+    "ffree": 3100000
+  },
+  "/var/lib/app": {
+    "block_size": 4096,
+    "blocks": 2621440,
+    "bfree": 2097152,
+    "bavail": 1966080,
+    "files": 100000,
+    "ffree": 4000
+  },
+  "/srv/data": {
+    "block_size": 4096,
+    "blocks": 5242880,
+    "bfree": 3670016,
+    "bavail": 3407872,
+    "files": 1310720,
+    "ffree": 1250000
+  }
+}

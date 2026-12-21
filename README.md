@@ -21,6 +21,9 @@ storage-explain show /var/lib/app --warn 90    # custom warning threshold (defau
 storage-explain show /var/lib/app --wide       # show notes without terminal truncation
 storage-explain show /var --root /host         # inspect host root (e.g. inside oc debug node)
 
+storage-explain all                            # rank all real mounts on a host
+storage-explain all --kubelet --root /host     # triage all kubelet pod/CSI mounts on a node
+
 storage-explain pvc -n prod data-db-0          # cluster PVC -> PV -> StorageClass -> Pods
 storage-explain pv pvc-8a3f1120                # cluster PV -> PVC -> StorageClass -> Pods
 storage-explain pvc -n prod data-db-0 --json   # machine-readable cluster report
@@ -62,7 +65,10 @@ findings:
 - **`/etc/fstab` drift** compares live mount options and filesystem type against `/etc/fstab` (skipping kubelet-managed and virtual mounts), flagging `rw → ro` drift, filesystem type mismatches, missing notable options, and persistent mounts absent from `/etc/fstab`.
 - **Cluster-side `pvc` & `pv` inspection** queries `oc` (auto-falling back to `kubectl`, read-only `-o json`) or offline JSON fixtures under `--root <dir>/k8s/` to resolve `PVC → PV → StorageClass → VolumeAttachments → mounting Pods`, surfacing `Pending`/`Lost`/`Released` phases, `FileSystemResizePending`, `allowVolumeExpansion: false`, `ReclaimPolicy: Delete`, CSI attachment errors, `ReadWriteOnce` multi-node pod conflicts, and OpenShift `fsGroup`/SELinux relabeling notes.
 - **Findings** flag ceilings at/above `--warn`, read-only remounts (`ro` with `errors=remount-ro`), degraded MD RAID arrays, read-only underlying block devices (`ro=1`), held deleted-FD space, `rw → ro` fstab drift, and memory-backed `emptyDir` / ephemeral CSI volumes.
+- **Node-wide triage (`all` / `all --kubelet`)** ranks all real mounts (or kubelet pod/CSI volumes, deduplicating CSI `globalmount` staging entries) nearest-ceiling first with warning summaries.
 - **Partial reporting:** If a data source fails (e.g. `statfs` or `/sys/dev/block` unavailable), `storage-explain` emits an explicit `source_error` rather than silently omitting it.
+
+See [docs/how-it-works.md](docs/how-it-works.md) for data sources, non-root ceiling math, sysfs tracing, kubelet correlation, and fixture capture details.
 
 ### Exit codes
 
@@ -75,10 +81,12 @@ findings:
 ## Development
 
 ```sh
-go test -race ./...                                              # unit + offline host & cluster fixtures
-go test ./internal/cli -run 'Test(Hosts|Cluster)Fixtures' -update # regenerate golden fixture outputs
+go test -race ./...                                                  # unit + offline fixtures
+go test ./internal/cli -run 'Test(Hosts|Cluster|All)Fixtures' -update # regenerate golden outputs
 go vet ./...
 ```
+
+Capture real-host or cluster fixtures with `scripts/capture-fixture.sh` and `scripts/capture-k8s-fixture.sh`.
 
 ## License
 

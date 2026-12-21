@@ -1,0 +1,6 @@
+{
+  "specVolID": "pvc-lvms-6b2e",
+  "volumeHandle": "6b2e91f0",
+  "driverName": "topolvm.io",
+  "driverMode": "persistent"
+}

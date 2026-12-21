@@ -1,0 +1,34 @@
+{
+  "/var/lib/kubelet/pods/4f2c9a1e-8b10-4a91-b3d2-0a1234567890/volumes/kubernetes.io~csi/pvc-8a3f1120/mount": {
+    "block_size": 4096,
+    "blocks": 13107200,
+    "bfree": 1126400,
+    "bavail": 1126400,
+    "files": 26214400,
+    "ffree": 23278387
+  },
+  "/var/lib/kubelet/pods/1f2e3d4c-5b6a-4789-9abc-def012345678/volumes/kubernetes.io~csi/pvc-cinder-9f2c/mount": {
+    "block_size": 4096,
+    "blocks": 5242880,
+    "bfree": 3145728,
+    "bavail": 2883584,
+    "files": 100000,
+    "ffree": 11800
+  },
+  "/var/lib/kubelet/pods/aa11bb22-cc33-4dd4-8ee5-ff6677889900/volumes/kubernetes.io~csi/pvc-lvms-6b2e/mount": {
+    "block_size": 4096,
+    "blocks": 2621440,
+    "bfree": 1835008,
+    "bavail": 1835008,
+    "files": 5242880,
+    "ffree": 5200000
+  },
+  "/var/lib/kubelet/pods/77778888-9999-4aaa-8bbb-ccccddddeeee/volumes/kubernetes.io~empty-dir/app-cache": {
+    "block_size": 4096,
+    "blocks": 131072,
+    "bfree": 100000,
+    "bavail": 100000,
+    "files": 100000,
+    "ffree": 99000
+  }
+}

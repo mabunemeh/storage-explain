@@ -1,0 +1,57 @@
+{
+  "schema_version": "0.6",
+  "mode": "all",
+  "warn_percent": 85,
+  "mounts": [
+    {
+      "mount_point": "/var/lib/app",
+      "fs_type": "ext4",
+      "source": "/dev/vdb",
+      "read_only": false,
+      "nearest_ceiling": "inodes",
+      "used_percent": 96,
+      "headroom": 4000,
+      "headroom_unit": "inodes",
+      "status": "warn",
+      "has_warnings": true,
+      "warning_count": 1,
+      "root_device": "vdb"
+    },
+    {
+      "mount_point": "/srv/data",
+      "fs_type": "ext4",
+      "source": "/dev/sdb1",
+      "read_only": true,
+      "nearest_ceiling": "blocks",
+      "used_percent": 31.58,
+      "headroom": 13958643712,
+      "headroom_unit": "bytes",
+      "status": "warn",
+      "has_warnings": true,
+      "warning_count": 4,
+      "root_device": "sdb1",
+      "notes": "ro + errors=remount-ro; fstab rw->ro drift"
+    },
+    {
+      "mount_point": "/",
+      "fs_type": "ext4",
+      "source": "/dev/nvme0n1p2",
+      "read_only": false,
+      "nearest_ceiling": "blocks",
+      "used_percent": 21.05,
+      "headroom": 40265318400,
+      "headroom_unit": "bytes",
+      "status": "ok",
+      "has_warnings": false,
+      "warning_count": 0,
+      "root_device": "nvme0n1p2"
+    }
+  ],
+  "summary": {
+    "total": 3,
+    "warned": 2,
+    "unmeasured": 0,
+    "nearest": "/var/lib/app",
+    "has_warnings": true
+  }
+}

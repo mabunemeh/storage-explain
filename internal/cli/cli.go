@@ -36,6 +36,8 @@ func Run(args []string, stdout, stderr io.Writer, version string) int {
 	switch args[0] {
 	case "show":
 		return runShow(args[1:], stdout, stderr)
+	case "all":
+		return runAll(args[1:], stdout, stderr)
 	case "pvc":
 		return runCluster("pvc", args[1:], stdout, stderr)
 	case "pv":
@@ -50,6 +52,9 @@ func Run(args []string, stdout, stderr io.Writer, version string) int {
 			switch args[1] {
 			case "show":
 				printShowUsage(stdout)
+				return ExitOK
+			case "all":
+				printAllUsage(stdout)
 				return ExitOK
 			case "pvc":
 				printPVCUsage(stdout)
@@ -137,6 +142,86 @@ func runShow(args []string, stdout, stderr io.Writer) int {
 		}
 		if err := render.Table(stdout, rep, opts); err != nil {
 			fmt.Fprintf(stderr, "storage-explain: write output: %v\n", err)
+			return ExitWriteError
+		}
+	}
+
+	if rep.Summary.HasWarnings {
+		return ExitWarn
+	}
+	return ExitOK
+}
+
+func runAll(args []string, stdout, stderr io.Writer) int {
+	var (
+		rootPath    string
+		warnPct     int
+		kubeletOnly bool
+		asJSON      bool
+		wide        bool
+	)
+
+	fs := flag.NewFlagSet("all", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	fs.StringVar(&rootPath, "root", "", "inspect an offline fixture root or host root (e.g. /host)")
+	fs.IntVar(&warnPct, "warn", 85, "warning threshold percentage (1-100)")
+	fs.BoolVar(&kubeletOnly, "kubelet", false, "only include kubelet pod/CSI mounts")
+	fs.BoolVar(&asJSON, "json", false, "output machine-readable JSON with exact integers")
+	fs.BoolVar(&wide, "wide", false, "do not truncate notes on a terminal")
+	fs.Usage = func() { printAllUsage(stderr) }
+
+	reordered, err := reorderFlags(args, map[string]bool{
+		"root": true,
+		"warn": true,
+	})
+	if err != nil {
+		fmt.Fprintf(stderr, "storage-explain all: %v\n", err)
+		return ExitUsage
+	}
+
+	if err := fs.Parse(reordered); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return ExitOK
+		}
+		return ExitUsage
+	}
+
+	if len(fs.Args()) != 0 {
+		fmt.Fprintf(stderr, "storage-explain all: unexpected positional arguments: %s\n\n", strings.Join(fs.Args(), " "))
+		printAllUsage(stderr)
+		return ExitUsage
+	}
+	if warnPct < 1 || warnPct > 100 {
+		fmt.Fprintf(stderr, "storage-explain all: --warn must be between 1 and 100, got %d\n", warnPct)
+		return ExitUsage
+	}
+
+	rep, err := inspect.RunAll(inspect.AllOptions{
+		Root:        rootPath,
+		WarnPercent: warnPct,
+		KubeletOnly: kubeletOnly,
+	})
+	if err != nil {
+		if errors.Is(err, inspect.ErrNothingReportable) {
+			fmt.Fprintf(stderr, "storage-explain all: %v\n", err)
+			return ExitNothingReportable
+		}
+		fmt.Fprintf(stderr, "storage-explain all: %v\n", err)
+		return ExitUsage
+	}
+
+	if asJSON {
+		if err := render.AllJSON(stdout, rep); err != nil {
+			fmt.Fprintf(stderr, "storage-explain all: write output: %v\n", err)
+			return ExitWriteError
+		}
+	} else {
+		opts := render.TableOptions{
+			Wide:     wide,
+			MaxWidth: terminalWidth(stdout),
+		}
+		if err := render.AllTable(stdout, rep, opts); err != nil {
+			fmt.Fprintf(stderr, "storage-explain all: write output: %v\n", err)
 			return ExitWriteError
 		}
 	}
@@ -294,6 +379,7 @@ func printRootUsage(w io.Writer) {
 
 Commands:
   show <path>                 Explain mount, ceilings, block stack, and kubelet CSI correlation
+  all [--kubelet]             Rank all real mounts (or kubelet volumes) on a host by nearest ceiling
   pvc [-n <ns>] <name>        Explain a Kubernetes/OpenShift PVC -> PV -> StorageClass -> Pods
   pv <name>                   Explain a Kubernetes/OpenShift PV -> PVC -> StorageClass -> Pods
   version                     Print version information
@@ -318,6 +404,26 @@ Exit codes:
   1  Report produced, ceiling at/above --warn or warning finding present
   2  Usage error
   3  Nothing reportable (target missing, mountinfo unreadable, or no mount match)
+  4  Output write error
+`)
+}
+
+func printAllUsage(w io.Writer) {
+	fmt.Fprint(w, `Usage:
+  storage-explain all [flags]
+
+Flags:
+  --kubelet      Only include kubelet pod/CSI mounts
+  --json         Output machine-readable JSON with exact integers
+  --root <dir>   Inspect an offline fixture root or host root (e.g. /host)
+  --warn <pct>   Warning threshold percentage, 1-100 (default 85)
+  --wide         Do not truncate notes on a terminal
+
+Exit codes:
+  0  Report produced, no warnings triggered
+  1  Report produced, one or more mounts have warnings
+  2  Usage error
+  3  Nothing reportable (mountinfo unreadable or no matching mounts)
   4  Output write error
 `)
 }

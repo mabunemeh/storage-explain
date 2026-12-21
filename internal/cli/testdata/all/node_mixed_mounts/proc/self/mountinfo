@@ -1,0 +1,6 @@
+22 29 0:20 / /sys rw,nosuid,nodev,noexec,relatime shared:7 - sysfs sysfs rw
+23 29 0:21 / /proc rw,nosuid,nodev,noexec,relatime shared:8 - proc proc rw
+29 1 259:2 / / rw,relatime shared:1 - ext4 /dev/nvme0n1p2 rw,errors=remount-ro
+35 29 0:26 / /run rw,nosuid,nodev,noexec,relatime shared:10 - tmpfs tmpfs rw
+64 29 253:16 / /var/lib/app rw,relatime shared:30 - ext4 /dev/vdb rw,errors=remount-ro
+80 29 8:17 / /srv/data ro,relatime shared:41 - ext4 /dev/sdb1 ro,errors=remount-ro

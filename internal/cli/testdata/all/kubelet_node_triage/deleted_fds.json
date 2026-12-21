@@ -1,0 +1,15 @@
+{
+  "unreadable_pids": 0,
+  "files": [
+    {
+      "pid": 18422,
+      "comm": "postgres",
+      "path": "/var/lib/postgresql/data/pg_wal/0001 (deleted)",
+      "size_bytes": 4294967296,
+      "major": 252,
+      "minor": 0,
+      "mnt_id": 118,
+      "ino": 5001
+    }
+  ]
+}

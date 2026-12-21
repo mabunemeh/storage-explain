@@ -1,0 +1,27 @@
+# Release build for storage-explain. Run by .github/workflows/release.yml on a
+# v* tag; check locally with `goreleaser release --snapshot --clean`.
+version: 2
+
+project_name: storage-explain
+
+builds:
+  - main: ./cmd/storage-explain
+    env:
+      # Static binary: runs on any Linux host or container image regardless of glibc.
+      - CGO_ENABLED=0
+    goos: [linux]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w -X main.version=v{{.Version}}
+
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files: [LICENSE, README.md, CHANGELOG.md]
+
+checksum:
+  name_template: checksums.txt
+
+release:
+  prerelease: auto

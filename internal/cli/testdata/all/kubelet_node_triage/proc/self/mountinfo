@@ -1,0 +1,7 @@
+29 1 259:2 / / rw,relatime shared:1 - xfs /dev/nvme0n1p4 rw,seclabel
+35 29 0:26 / /run rw,nosuid,nodev,noexec,relatime shared:10 - tmpfs tmpfs rw
+112 29 252:0 / /var/lib/kubelet/plugins/kubernetes.io/csi/openshift-storage.rbd.csi.ceph.com/9b7f3e/globalmount rw,relatime shared:92 - xfs /dev/rbd0 rw,seclabel
+118 29 252:0 / /var/lib/kubelet/pods/4f2c9a1e-8b10-4a91-b3d2-0a1234567890/volumes/kubernetes.io~csi/pvc-8a3f1120/mount rw,relatime shared:92 - xfs /dev/rbd0 rw,seclabel
+130 29 253:16 / /var/lib/kubelet/pods/1f2e3d4c-5b6a-4789-9abc-def012345678/volumes/kubernetes.io~csi/pvc-cinder-9f2c/mount ro,relatime shared:101 - ext4 /dev/vdb ro,errors=remount-ro
+142 29 253:0 / /var/lib/kubelet/pods/aa11bb22-cc33-4dd4-8ee5-ff6677889900/volumes/kubernetes.io~csi/pvc-lvms-6b2e/mount rw,relatime shared:110 - xfs /dev/mapper/vg1-6b2e91f0 rw,seclabel
+155 29 0:72 / /var/lib/kubelet/pods/77778888-9999-4aaa-8bbb-ccccddddeeee/volumes/kubernetes.io~empty-dir/app-cache rw,relatime shared:120 - tmpfs tmpfs rw,size=524288k

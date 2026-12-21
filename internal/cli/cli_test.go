@@ -202,6 +202,102 @@ func TestClusterCLIUsageAndExitCodes(t *testing.T) {
 	})
 }
 
+func TestAllFixtures(t *testing.T) {
+	allDir := filepath.Join("testdata", "all")
+	entries, err := os.ReadDir(allDir)
+	if err != nil {
+		t.Fatalf("read all dir: %v", err)
+	}
+	if len(entries) == 0 {
+		t.Fatalf("no all fixtures found in %s", allDir)
+	}
+
+	for _, e := range entries {
+		if !e.IsDir() {
+			continue
+		}
+		name := e.Name()
+		t.Run(name, func(t *testing.T) {
+			caseDir := filepath.Join(allDir, name)
+			argsBytes, err := os.ReadFile(filepath.Join(caseDir, "args.txt"))
+			if err != nil {
+				t.Fatalf("read args.txt: %v", err)
+			}
+			baseArgs := strings.Fields(strings.TrimSpace(string(argsBytes)))
+
+			jsonArgs := append(append([]string{}, baseArgs...), "--root", caseDir, "--json")
+			var stdout, stderr bytes.Buffer
+			code := Run(jsonArgs, &stdout, &stderr, "test")
+			if stderr.Len() > 0 {
+				t.Fatalf("unexpected stderr: %s", stderr.String())
+			}
+
+			goldenJSONPath := filepath.Join(caseDir, "golden.json")
+			goldenExitPath := filepath.Join(caseDir, "golden.exit")
+
+			if *updateGolden {
+				if err := os.WriteFile(goldenJSONPath, stdout.Bytes(), 0o644); err != nil {
+					t.Fatalf("write golden.json: %v", err)
+				}
+				if err := os.WriteFile(goldenExitPath, []byte(strconv.Itoa(code)+"\n"), 0o644); err != nil {
+					t.Fatalf("write golden.exit: %v", err)
+				}
+				return
+			}
+
+			wantExitBytes, err := os.ReadFile(goldenExitPath)
+			if err != nil {
+				t.Fatalf("read golden.exit: %v (run with -update to generate)", err)
+			}
+			wantCode, err := strconv.Atoi(strings.TrimSpace(string(wantExitBytes)))
+			if err != nil {
+				t.Fatalf("parse golden.exit: %v", err)
+			}
+			if code != wantCode {
+				t.Errorf("exit code = %d, want %d", code, wantCode)
+			}
+
+			wantJSON, err := os.ReadFile(goldenJSONPath)
+			if err != nil {
+				t.Fatalf("read golden.json: %v (run with -update to generate)", err)
+			}
+			if stdout.String() != string(wantJSON) {
+				t.Errorf("JSON mismatch:\ngot:\n%s\nwant:\n%s", stdout.String(), string(wantJSON))
+			}
+
+			tableArgs := append(append([]string{}, baseArgs...), "--root", caseDir, "--wide")
+			var tableOut, tableErr bytes.Buffer
+			tableCode := Run(tableArgs, &tableOut, &tableErr, "test")
+			if tableCode != wantCode {
+				t.Errorf("table exit code = %d, want %d", tableCode, wantCode)
+			}
+			if !strings.Contains(tableOut.String(), "storage-explain all") {
+				t.Errorf("expected all header in output:\n%s", tableOut.String())
+			}
+		})
+	}
+}
+
+func TestAllCLIUsageAndExitCodes(t *testing.T) {
+	t.Run("all unexpected positional arg", func(t *testing.T) {
+		var out, errBuf bytes.Buffer
+		if code := Run([]string{"all", "/extra"}, &out, &errBuf, "0.6.0"); code != ExitUsage {
+			t.Fatalf("got %d, want %d", code, ExitUsage)
+		}
+	})
+
+	t.Run("all --kubelet on host with no kubelet mounts returns ExitNothingReportable", func(t *testing.T) {
+		var out, errBuf bytes.Buffer
+		caseDir := filepath.Join("testdata", "hosts", "healthy_ext4")
+		if code := Run([]string{"all", "--kubelet", "--root", caseDir}, &out, &errBuf, "0.6.0"); code != ExitNothingReportable {
+			t.Fatalf("got %d, want %d", code, ExitNothingReportable)
+		}
+		if out.Len() != 0 {
+			t.Fatalf("expected empty stdout, got %q", out.String())
+		}
+	})
+}
+
 func TestCLIUsageAndExitCodes(t *testing.T) {
 	t.Run("no args", func(t *testing.T) {
 		var out, errBuf bytes.Buffer
