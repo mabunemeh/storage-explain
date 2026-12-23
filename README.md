@@ -10,7 +10,7 @@ Read-only, zero external Go dependencies, and offline-testable via `--root` fixt
 go install github.com/mabunemeh/storage-explain/cmd/storage-explain@latest
 ```
 
-Requires Go 1.25 or newer.
+Requires Go 1.25 or newer. Static `linux/amd64` and `linux/arm64` binaries, with a `checksums.txt`, are attached to each [release](https://github.com/mabunemeh/storage-explain/releases).
 
 ## Usage
 

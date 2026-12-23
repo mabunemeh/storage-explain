@@ -2,7 +2,7 @@
 
 All notable changes to `storage-explain` are documented in this file.
 
-## [0.6.0] - 2026-12-21
+## [0.6.0] - 2026-12-23
 
 ### Added
 - `storage-explain all` and `storage-explain all --kubelet` to rank all real host mounts or kubelet pod/CSI volumes by nearest capacity ceiling and active warnings.
